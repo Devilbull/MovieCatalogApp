@@ -1,6 +1,7 @@
 package com.example.mymoviecatalogapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -8,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsScreen
+import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListScreen
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,7 +49,11 @@ fun MovieCatalogNavigation(
                 }
             )
         ) {
+
+            val viewModel = koinViewModel<MovieDetailsViewModel>()
+
             MovieDetailsScreen(
+                viewModel = viewModel,
                 onClose = {
                     navController.navigateUp()
                 }
@@ -61,3 +67,7 @@ private fun NavController.navigateToMoviesDetails(movieId: String){
 }
 
 const val MOVIE_ID = "movieId"
+
+inline val SavedStateHandle.movieId: String? get() = get(MOVIE_ID)
+inline val SavedStateHandle.movieIdOrThrow: String get() = get(MOVIE_ID)
+    ?: throw IllegalStateException("$MOVIE_ID is mandatory and can not be null")

@@ -18,9 +18,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 fun  MovieDetailsScreen(
+    viewModel: MovieDetailsViewModel,
+    onClose: () -> Unit,
+){
+    MovieDetailsScreen(
+        onClose = onClose,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MovieDetailsScreen(
     onClose: () -> Unit,
 ){
     val scrollState = rememberScrollState()

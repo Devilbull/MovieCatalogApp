@@ -1,15 +1,21 @@
 package com.example.mymoviecatalogapp.data.repository
 
+import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.model.MovieItem
+import com.example.mymoviecatalogapp.data.model.PaginatedResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
-interface MovieRepository {
-    suspend fun fetchAllMovies(): List<MovieItem>
-    suspend fun fetchMovieById(id: String): MovieItem?
-}
 
 class MovieRepositoryImpl(
-    // private val api: MovieApi // Ovde će kasnije doći tvoj API klijent
+    private val movieApi: MovieApi
 ) : MovieRepository {
-    override suspend fun fetchAllMovies(): List<MovieItem> = emptyList() // tvoja logika
-    override suspend fun fetchMovieById(id: String): MovieItem? = null
+
+    override suspend fun fetchAllMovies(query: String?, page: Int): List<MovieItem> {
+        return movieApi.getAllMovies(query = query, page = page).items
+    }
+
+    override suspend fun fetchMovieById(id: String): MovieItem? {
+        return movieApi.getMovieById(id)
+    }
 }
