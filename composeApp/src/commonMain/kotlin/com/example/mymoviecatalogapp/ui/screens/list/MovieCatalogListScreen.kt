@@ -1,15 +1,18 @@
 package com.example.mymoviecatalogapp.ui.screens.list
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.example.mymoviecatalogapp.App
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
 
@@ -65,72 +69,115 @@ private fun MovieCatalogListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = "Movies Catalog")
+                    Text(text = if (isFilterMode) "Filter Movies" else "Movies Catalog")
+                },
+                navigationIcon = {
+                    if(isFilterMode){
+                        AppBarIcon(
+                            icon = Icons.Default.ArrowBack,
+                            onClick = { isFilterMode = false}
+                        )
+                    }
                 },
                 actions = {
-                    Button(
-                        onClick = {
-                            if(!isFilterMode){
-                                isFilterMode = true
-                            }else{
-                                isFilterMode = false
-                                onIntent(MovieCatalogListContract.Intent.ClearFilters)
-                            }
-                        },
-                        content = {
-                            Text( text = if (!isFilterMode) "Filter" else "Clear All")
+                    if(!isFilterMode){
+                        Button(onClick = { isFilterMode = true   }){
+                            Text(text = "Filter")
                         }
-                    )
+                    }else{
+
+                            Text(text = "Clear All")
+
+                    }
                 }
             )
         },
         content = { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(state = scrollState)
-            ) {
-                if(state.isLoading){
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ){
-                        CircularProgressIndicator()
-                    }
-
-
-                }else if(state.error != null){
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ){
-                        Text(text = "Error: ${state.error.message}")
-                    }
-
-                }else if(state.movies.isEmpty()){
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ){
-                        Text(text = "No movies yet.")
-                    }
-                }else{
-                    state.movies.forEach { movieItem ->
-                        MoviesListItem(
-                            movieItem = movieItem,
-                            onClick = {
-                                onMovieClick?.invoke(movieItem.imdbId)
-                            },
-                        )
-                    }
-                }
-
-
+            if(isFilterMode){
+                FilterOptionContent(paddingValues,onIntent)
+            }else{
+                MovieCatalogContent(
+                    paddingValues,
+                    state,
+                    scrollState,
+                    onMovieClick
+                )
             }
+
+
+
         },
     )
 }
+
+@Composable
+fun FilterOptionContent(
+    paddingValues: PaddingValues,
+    onIntent: (MovieCatalogListContract.Intent) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+            .padding(16.dp)
+    ) {
+        Text("Stay tuned")
+
+    }
+}
+
+@Composable
+private fun MovieCatalogContent(
+    paddingValues: PaddingValues,
+    state: MovieCatalogListContract.UiState,
+    scrollState: ScrollState,
+    onMovieClick: ((movieId : String) -> Unit)? = null,
+){
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+            .verticalScroll(state = scrollState)
+    ) {
+        if(state.isLoading){
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ){
+                CircularProgressIndicator()
+            }
+
+
+        }else if(state.error != null){
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ){
+                Text(text = "Error: ${state.error.message}")
+            }
+
+        }else if(state.movies.isEmpty()){
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ){
+                Text(text = "No movies yet.")
+            }
+        }else{
+            state.movies.forEach { movieItem ->
+                MoviesListItem(
+                    movieItem = movieItem,
+                    onClick = {
+                        onMovieClick?.invoke(movieItem.imdbId)
+                    },
+                )
+            }
+        }
+
+
+    }
+}
+
 
 
 @Composable
@@ -147,7 +194,7 @@ private fun MoviesListItem(
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w185${movieItem.posterPath}",
                 contentDescription = movieItem.title,
-                modifier = Modifier.size(70.dp).background(Color.LightGray)
+                modifier = Modifier.size(80.dp)
             )
         },
         headlineContent = {
