@@ -8,7 +8,14 @@ interface MovieCatalogListContract {
         val movies: List<MovieItem> = emptyList(),
         val isLoading: Boolean = false,
         val error: Throwable? = null,
+        val query: String? = null,
     ){
+
+    }
+    sealed interface Intent {
+        data object LoadMovies : Intent
+        data class SearchChanged(val query: String) : Intent
+        data object ClearFilters : Intent
 
     }
 }
