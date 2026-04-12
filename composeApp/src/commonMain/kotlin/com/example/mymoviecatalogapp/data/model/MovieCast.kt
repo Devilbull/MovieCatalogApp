@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Cast(
+data class MovieCast(
     @SerialName("department")
     val department: String,
     @SerialName("imdbId")
@@ -13,7 +13,7 @@ data class Cast(
     @SerialName("name")
     val name: String,
     @SerialName("professions")
-    val professions: String,
+    val professions: String? = null,
     @SerialName("profilePath")
-    val profilePath: String
+    val profilePath: String? = null
 )

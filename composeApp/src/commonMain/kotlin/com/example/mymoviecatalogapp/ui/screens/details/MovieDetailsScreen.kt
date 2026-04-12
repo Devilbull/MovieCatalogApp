@@ -1,9 +1,10 @@
 package com.example.mymoviecatalogapp.ui.screens.details
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,13 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayCircleFilled
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,12 +35,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
+import kotlin.math.roundToInt
 
 
 @Composable
@@ -145,10 +150,10 @@ private fun MovieDetailsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
 
                             AsyncImage(
-                                model = "https://image.tmdb.org/t/p/w185${movie.posterPath}",
+                                model = "https://image.tmdb.org/t/p/w342${movie.posterPath}",
                                 contentDescription = movie.title,
                                 modifier = Modifier
-                                    .size(width = 80.dp, height = 120.dp)
+                                    .size(width = 90.dp, height = 130.dp)
                                     .background(Color.LightGray)
                             )
 
@@ -177,8 +182,108 @@ private fun MovieDetailsScreen(
                         )
                         Text(text = movie.overview)
                     }
+
+                    Text(
+                        text = "Info",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ){
+                        InfoBadge(label = "Budget", value = formatLargeNumber(movie.budget))
+                        InfoBadge(label = "Revenue", value = formatLargeNumber(movie.revenue))
+                        InfoBadge(label = "Language", value = movie.languageCode.uppercase())
+                        val num = ((movie.popularity)*10).roundToInt() / 10.0
+                        InfoBadge(label = "Popularity", value = "$num")
+                    }
+
+
+                    Text(
+                        text = "Images",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+                    )
+                    val movieImages = state.movieImages?.backdrops ?: emptyList()
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ){
+                        items(movieImages.take(3)) { image ->
+                            AsyncImage(
+                                model = "https://image.tmdb.org/t/p/w500${image.filePath}",
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .width(280.dp)
+                                    .height(160.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
+                    Text(text = "Cast",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        val castList = state.cast?.take(12) ?: emptyList()
+
+                        castList.forEach { person ->
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                AsyncImage(
+                                    model = "https://image.tmdb.org/t/p/w185${person.profilePath}",
+                                    contentDescription = person.name,
+                                    modifier = Modifier.size(80.dp).clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Text(text = person.name, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+
+                    }
+
+
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+
+                    }
+
                 }
             }
         },
     )
+}
+
+@Composable
+fun InfoBadge(label: String, value: String) {
+    Column(
+        modifier = Modifier
+            .background(Color(0xFFF5F5F5), RoundedCornerShape(8.dp))
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+        Text(text = value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+fun formatLargeNumber(amount: Int): String {
+    return when {
+        amount >= 1_000_000_000 -> "${amount / 1_000_000_000}B"
+        amount >= 1_000_000 -> "${amount / 1_000_000}M"
+        amount >= 1_000 -> "${amount / 1_000}K"
+        else -> amount.toString()
+    }
 }
