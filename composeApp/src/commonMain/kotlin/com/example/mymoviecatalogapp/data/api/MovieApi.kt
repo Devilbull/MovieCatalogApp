@@ -1,5 +1,6 @@
 package com.example.mymoviecatalogapp.data.api
 
+import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
 import de.jensklingenberg.ktorfit.http.GET
@@ -15,5 +16,5 @@ interface MovieApi {
     ): PaginatedResponse<MovieItem>
 
     @GET("movies/{id}")
-    suspend fun getMovieById(@Path("id") id: String): MovieItem
+    suspend fun getMovieById(@Path("id") id: String): MovieDetails
 }

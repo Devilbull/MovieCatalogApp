@@ -1,6 +1,7 @@
 package com.example.mymoviecatalogapp.data.repository
 
 import com.example.mymoviecatalogapp.data.api.MovieApi
+import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
 import kotlinx.coroutines.flow.Flow
@@ -15,7 +16,7 @@ class MovieRepositoryImpl(
         return movieApi.getAllMovies(query = query, page = page).items
     }
 
-    override suspend fun fetchMovieById(id: String): MovieItem? {
+    override suspend fun fetchMovieById(id: String): MovieDetails? {
         return movieApi.getMovieById(id)
     }
 }
