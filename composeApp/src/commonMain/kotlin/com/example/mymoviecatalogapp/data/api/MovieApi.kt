@@ -1,6 +1,9 @@
 package com.example.mymoviecatalogapp.data.api
 
+import com.example.mymoviecatalogapp.data.model.ImageItem
+import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
+import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
@@ -19,10 +22,23 @@ interface MovieApi {
     @GET("movies/{id}")
     suspend fun getMovieById(@Path("id") id: String): MovieDetails
 
-    @GET("/movies/{id}/videos")
+    @GET("movies/{id}/videos")
     suspend fun getMovieTrailer(
         @Path("id") id: String,
         @Query("type") type: String? = null
     ): List<MovieTrailerItem>
+
+    @GET("movies/{id}/cast")
+    suspend fun getMovieCast(
+        @Path("id") id: String,
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 20
+    ): PaginatedResponse<MovieCast>
+
+    @GET("movies/{id}/images")
+    suspend fun getMovieImages(
+        @Path("id") id: String,
+        @Query("type") type: String? = null
+    ): MovieImagesResponse
 
 }

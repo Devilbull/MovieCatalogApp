@@ -1,7 +1,9 @@
 package com.example.mymoviecatalogapp.data.repository
 
 import com.example.mymoviecatalogapp.data.api.MovieApi
+import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
+import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
@@ -26,5 +28,19 @@ class MovieRepositoryImpl(
         type: String?
     ): List<MovieTrailerItem> {
         return movieApi.getMovieTrailer(id,type)
+    }
+
+    override suspend fun fetchMovieCastById(
+        id: String,
+        page: Int
+    ): List<MovieCast> {
+        return movieApi.getMovieCast(id = id,page=page).items
+    }
+
+    override suspend fun fetchMovieImagesById(
+        id: String,
+        type: String?
+    ): MovieImagesResponse {
+        return movieApi.getMovieImages(id = id)
     }
 }

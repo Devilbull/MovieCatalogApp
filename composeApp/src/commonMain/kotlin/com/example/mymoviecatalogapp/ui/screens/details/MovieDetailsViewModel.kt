@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.ui.common.toUserMessage
 import com.example.mymoviecatalogapp.ui.navigation.movieIdOrThrow
-import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListContract
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,22 +46,31 @@ class MovieDetailsViewModel(
 
             val detailsDeferred = async { runCatching { movieRepository.fetchMovieById(argMoviesId) } }
             val trailersDeferred = async { runCatching { movieRepository.fetchMovieTrailerById(argMoviesId) } }
+            val movieImagesDeferred = async { runCatching { movieRepository.fetchMovieImagesById(argMoviesId) } }
+            val castDeferred = async { runCatching { movieRepository.fetchMovieCastById(argMoviesId) } }
+
 
             val detailsRes = detailsDeferred.await()
             val trailersRes = trailersDeferred.await()
+            val movieImagesRes =movieImagesDeferred.await()
+            val castRes = castDeferred.await()
 
             if(detailsRes.isSuccess){
-                val movieDetials = detailsRes.getOrNull()
+                val movieDetails = detailsRes.getOrNull()
 
                 val trailers = trailersRes.getOrNull()?: emptyList()
                 val mainTrailer = trailers.firstOrNull() { it.official } ?: trailers.firstOrNull()
+                val movieImages = movieImagesRes.getOrNull()
+                val cast = castRes.getOrNull()?: emptyList()
 
 
 
                 _state.update {
                     it.copy(
-                        data = movieDetials,
+                        data = movieDetails,
                         trailer = mainTrailer,
+                        movieImages = movieImages,
+                        cast = cast,
                         isLoading = false, error = null
                     )
                 }
