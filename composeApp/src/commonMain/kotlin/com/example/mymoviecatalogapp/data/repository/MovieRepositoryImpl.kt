@@ -3,6 +3,7 @@ package com.example.mymoviecatalogapp.data.repository
 import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieItem
+import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -18,5 +19,12 @@ class MovieRepositoryImpl(
 
     override suspend fun fetchMovieById(id: String): MovieDetails? {
         return movieApi.getMovieById(id)
+    }
+
+    override suspend fun fetchMovieTrailerById(
+        id: String,
+        type: String?
+    ): List<MovieTrailerItem> {
+        return movieApi.getMovieTrailer(id,type)
     }
 }
