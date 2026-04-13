@@ -85,6 +85,7 @@ kotlin {
 
             // Logging
             implementation(libs.napier)
+            implementation(libs.ktor.client.logging)
 
             // Adaptive UI
             implementation(libs.adaptive.ui)
