@@ -1,11 +1,13 @@
 package com.example.mymoviecatalogapp.ui.screens.details
 
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.ui.common.toUserMessage
 import com.example.mymoviecatalogapp.ui.navigation.movieIdOrThrow
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,10 +61,26 @@ class MovieDetailsViewModel(
                 val movieDetails = detailsRes.getOrNull()
 
                 val trailers = trailersRes.getOrNull()?: emptyList()
-                val mainTrailer = trailers.firstOrNull() { it.official } ?: trailers.firstOrNull()
+
+                //Napier.d(tag = "API_DEBUG") { "Stiglo ukupno videa: ${trailers.size}" }
+
+
+                val mainTrailer = trailers.firstOrNull {
+                    it.official && it.type.equals("Trailer", ignoreCase = true)
+                } ?: trailers.firstOrNull {
+                    it.type.equals("Trailer", ignoreCase = true)
+                } ?: trailers.firstOrNull {
+                    it.official
+                } ?: trailers.firstOrNull()
                 val movieImages = movieImagesRes.getOrNull()
                 val cast = castRes.getOrNull()?: emptyList()
 
+                /*
+                if (mainTrailer != null) {
+                    Napier.d(tag = "API_DEBUG") { "Uspešno odabran trailer: ${mainTrailer.name} (Key: ${mainTrailer.key})" }
+                } else {
+                    Napier.w(tag = "API_DEBUG") { "Nije pronađen nijedan adekvatan video za prikaz." }
+                }*/
 
 
                 _state.update {
@@ -79,6 +97,7 @@ class MovieDetailsViewModel(
                 val errorThrowable = detailsRes.exceptionOrNull()
                 val userFriendlyMessage = errorThrowable?.toUserMessage() ?: "Loading error"
 
+                Napier.e(tag = "API_DEBUG", throwable = errorThrowable) { "Loading Error" }
                 _state.update {
                     it.copy(
                         isLoading = false,

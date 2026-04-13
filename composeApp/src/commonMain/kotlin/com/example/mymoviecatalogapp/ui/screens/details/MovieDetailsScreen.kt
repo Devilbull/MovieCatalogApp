@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayCircleFilled
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
@@ -103,66 +105,143 @@ private fun MovieDetailsScreen(
                 } else if (state.data != null) {
 
                     val movie = state.data
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(250.dp)
-                            ,
-                        contentAlignment = Alignment.Center
 
-                    ){
-                        AsyncImage(
-                            model = "https://image.tmdb.org/t/p/w500${movie.backdropPath}",
-                            contentDescription = null,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                    Box(modifier = Modifier.fillMaxWidth().height(350.dp)){
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.3f))
-                        )
+                                .fillMaxWidth()
+                                .height(250.dp)
+                            ,
+                            contentAlignment = Alignment.Center
+
+                        ){
+                            AsyncImage(
+                                model = "https://image.tmdb.org/t/p/w500${movie.backdropPath}",
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color.Black.copy(alpha = 0.5f),
+                                                Color.White
+                                            ),
+                                            startY = 300f
+                                        )
+                                    )
+                            )
 
 
-                        state.trailer?.let { trailer ->
-                            IconButton(
-                                onClick = {
-                                    onIntent(MovieDetailsContract.Intent.OpenTrailer(trailer.key))
+                            state.trailer?.let { trailer ->
+                                IconButton(
+                                    onClick = {
+                                        onIntent(MovieDetailsContract.Intent.OpenTrailer(trailer.key))
 
 
-                                    urlHandler.openUri("https://www.youtube.com/watch?v=${trailer.key}")
-                                },
-                                modifier = Modifier.size(80.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayCircleFilled,
-                                    contentDescription = "Play Trailer",
-                                    modifier = Modifier.fillMaxSize(),
-                                    tint = Color.White
-                                )
+                                        urlHandler.openUri("https://www.youtube.com/watch?v=${trailer.key}")
+                                    },
+                                    modifier = Modifier.size(80.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayCircleFilled,
+                                        contentDescription = "Play Trailer",
+                                        modifier = Modifier.fillMaxSize(),
+                                        tint = Color.White
+                                    )
+                                }
                             }
                         }
-                    }
-
-
-
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Row(modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 200.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             AsyncImage(
                                 model = "https://image.tmdb.org/t/p/w342${movie.posterPath}",
                                 contentDescription = movie.title,
                                 modifier = Modifier
-                                    .size(width = 90.dp, height = 130.dp)
-                                    .background(Color.LightGray)
+                                    .size(width = 110.dp, height = 160.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color.LightGray),
+                                contentScale = ContentScale.Crop
                             )
 
                             Spacer(modifier = Modifier.width(16.dp))
 
                             Column {
                                 Text(text = movie.title, style = MaterialTheme.typography.headlineMedium)
-                                Text(text = "Rating: ${movie.imdbRating}", style = MaterialTheme.typography.bodySmall)
+                                Text(text = "${movie.year} : ${movie.runtime} min", modifier = Modifier.padding(top = 8.dp))
+                                //Text(text = "Rating: ${movie.imdbRating}", style = MaterialTheme.typography.bodySmall)
                             }
+                        }
+                    }
+
+
+
+
+                    Column(modifier = Modifier.padding(16.dp)) {
+
+
+                        Row (
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ){
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFFC107),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "${movie.imdbRating} / 10",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.Black
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = formatLargeNumber(movie.imdbVotes), style = MaterialTheme.typography.labelSmall)
+
+                            }
+
+
+                            val num = ((movie.tmdbRating)*10).roundToInt() / 10.0
+                            Text(
+                                text = "TMDB ${num}",
+                                color = Color(0xFF01B4E4),
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+
+
+
+                        Row(
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+
+
+                        ){
+                            movie.genres.forEach { genre ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(Color(0xFF9C27B0))
+                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                ) {
+                                    Text(text = genre.name, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -173,7 +252,7 @@ private fun MovieDetailsScreen(
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
 
-                        Text(text = "Runtime: ${movie.runtime} min", modifier = Modifier.padding(top = 8.dp))
+
 
                         Text(
                             text = "Overview:",
@@ -238,14 +317,19 @@ private fun MovieDetailsScreen(
                         val castList = state.cast?.take(12) ?: emptyList()
 
                         castList.forEach { person ->
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp)
+                            ) {
                                 AsyncImage(
                                     model = "https://image.tmdb.org/t/p/w185${person.profilePath}",
                                     contentDescription = person.name,
                                     modifier = Modifier.size(80.dp).clip(CircleShape),
                                     contentScale = ContentScale.Crop
                                 )
-                                Text(text = person.name, style = MaterialTheme.typography.bodySmall)
+                                Text(text = person.name, modifier = Modifier.padding(5.dp) ,style = MaterialTheme.typography.bodySmall)
                             }
                         }
 
@@ -253,12 +337,7 @@ private fun MovieDetailsScreen(
 
 
 
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
 
-                    }
 
                 }
             }
@@ -267,14 +346,16 @@ private fun MovieDetailsScreen(
 }
 
 @Composable
-fun InfoBadge(label: String, value: String) {
+fun InfoBadge(label: String?, value: String) {
     Column(
         modifier = Modifier
             .background(Color(0xFFF5F5F5), RoundedCornerShape(8.dp))
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+        if (label != null) {
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+        }
         Text(text = value, style = MaterialTheme.typography.bodyMedium)
     }
 }

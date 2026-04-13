@@ -6,6 +6,9 @@ import com.example.mymoviecatalogapp.data.repository.MovieRepositoryImpl
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
 import de.jensklingenberg.ktorfit.Ktorfit
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -13,6 +16,7 @@ import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import io.github.aakira.napier.Napier
 
 val appModule = module {
 
@@ -21,10 +25,23 @@ val appModule = module {
         HttpClient {
             install(ContentNegotiation) {
                 json(Json {
-                    ignoreUnknownKeys = true // Jako bitno ako API vrati višak polja
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                    encodeDefaults = true
                 })
             }
+
+            install(Logging) {
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        println("HTTP_LOG: $message")
+                    }
+                }
+                level = io.ktor.client.plugins.logging.LogLevel.BODY
+            }
         }
+
+
     }
 
     single<MovieApi> {
