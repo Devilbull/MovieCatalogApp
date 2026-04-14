@@ -6,12 +6,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,14 +22,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -42,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +55,7 @@ import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.App
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
+import com.example.mymoviecatalogapp.ui.screens.details.formatLargeNumber
 
 @Composable
 fun MovieCatalogListScreen(
@@ -94,7 +101,14 @@ private fun MovieCatalogListScreen(
                 },
                 actions = {
                     if(!isFilterMode){
-                        Button(onClick = { isFilterMode = true   }){
+                        Button(
+                            onClick = { isFilterMode = true   },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF9C27B0),
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(50)
+                        ){
                             Text(text = "Filter")
                         }
                     }else{
@@ -190,13 +204,24 @@ private fun MovieCatalogContent(
                     Text(text = "No movies yet.")
                 }
             }else{
-                state.movies.forEach { movieItem ->
-                    MoviesListItem(
-                        movieItem = movieItem,
-                        onClick = {
-                            onMovieClick?.invoke(movieItem.imdbId)
-                        },
-                    )
+                state.movies.forEachIndexed { index, movieItem ->
+                    val backgroundColor = if (index % 2 == 0){
+                        Color.Transparent
+                    }else{
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    }
+                    Surface(
+                        color = backgroundColor,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        MoviesListItem(
+                            movieItem = movieItem,
+                            onClick = {
+                                onMovieClick?.invoke(movieItem.imdbId)
+                            },
+                        )
+                    }
+
                 }
             }
 
@@ -214,7 +239,10 @@ private fun MoviesListItem(
     onClick:( () -> Unit)? = null,
 ) {
     ListItem(
-        modifier = Modifier.clickable(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(
             enabled = onClick != null,
             onClick = { onClick?.invoke() },
         ),
@@ -222,21 +250,77 @@ private fun MoviesListItem(
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w185${movieItem.posterPath}",
                 contentDescription = movieItem.title,
-                modifier = Modifier.size(80.dp)
+                modifier = Modifier
+                    .size(width = 100.dp, height = 150.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
             )
         },
         headlineContent = {
-            Text(text = movieItem.title)
+            Text(
+                text = movieItem.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
         },
         supportingContent = {
-            Column {
-                Text(text = "Year: ${movieItem.year}")
-                Text(text = "Rating: ${movieItem.imdbRating}")
-                Text(text = "Genres: ${movieItem.genres.joinToString { it.name }}")
+            Column(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "${movieItem.year}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ){
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color(0xFFFFC107),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "${movieItem.imdbRating}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${formatLargeNumber(movieItem.imdbVotes)} votes",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+
+                }
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    movieItem.genres.forEach { genre ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(Color(0xFF9C27B0).copy(alpha = 0.9f))
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = genre.name,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                }
+
+
             }
-        },
-        trailingContent = {
-            Text(text = "${movieItem.imdbVotes} v")
         }
     )
 }
@@ -264,6 +348,7 @@ fun SortSection(
                 modifier = Modifier
                     .menuAnchor()
                     .clip(RoundedCornerShape(24.dp)),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
