@@ -201,16 +201,16 @@ private fun MovieDetailsScreen(
                                     imageVector = Icons.Default.Star,
                                     contentDescription = null,
                                     tint = Color(0xFFFFC107),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                                 Text(
                                     text = "${movie.imdbRating} / 10",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Black
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = formatLargeNumber(movie.imdbVotes), style = MaterialTheme.typography.labelSmall)
+                                Text(text = "${formatLargeNumber(movie.imdbVotes)} votes", style = MaterialTheme.typography.labelSmall)
 
                             }
 
@@ -362,9 +362,18 @@ fun InfoBadge(label: String?, value: String) {
 
 fun formatLargeNumber(amount: Int): String {
     return when {
-        amount >= 1_000_000_000 -> "${amount / 1_000_000_000}B"
-        amount >= 1_000_000 -> "${amount / 1_000_000}M"
-        amount >= 1_000 -> "${amount / 1_000}K"
+        amount >= 1_000_000_000 -> {
+            val value = amount / 1_000_000_000.0
+            if (value >= 10.0) "${value.toInt()}B" else "${(value * 10).roundToInt() / 10.0}B"
+        }
+        amount >= 1_000_000 -> {
+            val value = amount / 1_000_000.0
+            if (value >= 10.0) "${value.toInt()}M" else "${(value * 10).roundToInt() / 10.0}M"
+        }
+        amount >= 1_000 -> {
+            val value = amount / 1_000.0
+            if (value >= 10.0) "${value.toInt()}K" else "${(value * 10).roundToInt() / 10.0}K"
+        }
         else -> amount.toString()
     }
 }
