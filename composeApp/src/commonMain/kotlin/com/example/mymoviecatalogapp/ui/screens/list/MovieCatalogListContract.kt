@@ -6,6 +6,7 @@ interface MovieCatalogListContract {
 
     data class UiState (
         val movies: List<MovieItem> = emptyList(),
+        val sort: String = "Rating",
         val isLoading: Boolean = false,
         val error: Throwable? = null,
         val query: String? = null,
@@ -16,6 +17,7 @@ interface MovieCatalogListContract {
         data object LoadMovies : Intent
         data class SearchChanged(val query: String) : Intent
         data object ClearFilters : Intent
+        data class SortChanged(val newSort: String) : Intent
 
     }
 }

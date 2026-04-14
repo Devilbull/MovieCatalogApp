@@ -8,7 +8,7 @@ import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import kotlinx.coroutines.flow.Flow
 
 interface MovieRepository {
-    suspend fun fetchAllMovies(query: String? = null, page: Int = 1): List<MovieItem>
+    suspend fun fetchAllMovies(query: String? = null, page: Int = 1,sortBy: String? = null, sortOrder: String? = null): List<MovieItem>
     suspend fun fetchMovieById(id: String): MovieDetails?
 
     suspend fun fetchMovieTrailerById(id: String, type : String? = null): List<MovieTrailerItem>

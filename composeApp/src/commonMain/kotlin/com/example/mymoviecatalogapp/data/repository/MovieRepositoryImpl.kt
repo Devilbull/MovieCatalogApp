@@ -7,6 +7,7 @@ import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -15,8 +16,9 @@ class MovieRepositoryImpl(
     private val movieApi: MovieApi
 ) : MovieRepository {
 
-    override suspend fun fetchAllMovies(query: String?, page: Int): List<MovieItem> {
-        return movieApi.getAllMovies(query = query, page = page).items
+    override suspend fun fetchAllMovies(query: String?, page: Int, sortBy: String?, sortOrder: String?): List<MovieItem> {
+        Napier.d(tag = "MOJA_APLIKACIJA") {"Šaljem API-ju sort ključ: $sortBy"}
+        return movieApi.getAllMovies(query = query, page = page,sortBy = sortBy,sortOrder = sortOrder).items
     }
 
     override suspend fun fetchMovieById(id: String): MovieDetails? {

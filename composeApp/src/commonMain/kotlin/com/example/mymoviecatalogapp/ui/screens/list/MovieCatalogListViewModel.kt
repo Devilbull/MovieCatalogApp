@@ -1,19 +1,12 @@
 package com.example.mymoviecatalogapp.ui.screens.list
 
-import androidx.compose.animation.veilOut
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Query
-import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class MovieCatalogListViewModel(
     private val movieRepository: MovieRepository,
@@ -31,19 +24,32 @@ class MovieCatalogListViewModel(
         when(intent){
             is MovieCatalogListContract.Intent.LoadMovies -> fetchMovies()
             is MovieCatalogListContract.Intent.SearchChanged -> fetchMovies(intent.query)
-            is MovieCatalogListContract.Intent.ClearFilters ->  fetchMovies(null)
+            is MovieCatalogListContract.Intent.ClearFilters ->  fetchMovies(query = null, sort = "Rating")
+            is MovieCatalogListContract.Intent.SortChanged -> fetchMovies(sort = intent.newSort)
         }
 
     }
 
 
 
-    private fun fetchMovies(query: String? = null){
+
+    private fun fetchMovies(
+        query: String? = _state.value.query,
+        sort: String = _state.value.sort
+    ){
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, query = query) }
+            _state.update { it.copy(isLoading = true, query = query, sort = sort) }
 
             try{
-                val movies = movieRepository.fetchAllMovies(query = query)
+                val (sortBy, sortOrder) = when (sort) {
+                    "Rating" -> "imdb_rating" to "desc"
+                    "Popularity" -> "imdb_votes" to "desc"
+                    "Year" -> "year" to "desc"
+                    "Title" -> "title" to "asc"
+                    else -> "imdb_rating" to "desc"
+                }
+
+                val movies = movieRepository.fetchAllMovies(query = query, sortBy = sortBy, sortOrder = sortOrder)
                 _state.update {
                     it.copy( movies=movies, isLoading = false, error = null)
                 }
