@@ -1,5 +1,6 @@
 package com.example.mymoviecatalogapp.data.repository
 
+import com.example.mymoviecatalogapp.data.model.Genre
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
@@ -17,5 +18,5 @@ interface MovieRepository {
 
     suspend fun fetchMovieImagesById(id: String, type : String? = null): MovieImagesResponse
 
-
+    suspend fun fetchAllGenres(query: String? = null) : List<Genre>
 }

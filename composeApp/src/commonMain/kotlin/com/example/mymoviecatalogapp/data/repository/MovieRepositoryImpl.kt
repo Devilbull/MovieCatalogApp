@@ -1,6 +1,7 @@
 package com.example.mymoviecatalogapp.data.repository
 
 import com.example.mymoviecatalogapp.data.api.MovieApi
+import com.example.mymoviecatalogapp.data.model.Genre
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
@@ -44,5 +45,9 @@ class MovieRepositoryImpl(
         type: String?
     ): MovieImagesResponse {
         return movieApi.getMovieImages(id = id)
+    }
+
+    override suspend fun fetchAllGenres(query: String?): List<Genre> {
+        return movieApi.getGenres(query = query)
     }
 }
