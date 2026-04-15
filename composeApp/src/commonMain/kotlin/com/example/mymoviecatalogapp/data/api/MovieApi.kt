@@ -1,5 +1,6 @@
 package com.example.mymoviecatalogapp.data.api
 
+import com.example.mymoviecatalogapp.data.model.Genre
 import com.example.mymoviecatalogapp.data.model.ImageItem
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
@@ -43,4 +44,8 @@ interface MovieApi {
         @Query("type") type: String? = null
     ): MovieImagesResponse
 
+    @GET("genres")
+    suspend fun getGenres(
+        @Query("query") query: String? = null,
+    ): List<Genre>
 }

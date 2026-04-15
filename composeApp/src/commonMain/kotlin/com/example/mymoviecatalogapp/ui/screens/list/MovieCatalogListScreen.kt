@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -33,15 +35,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,12 +59,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.example.mymoviecatalogapp.App
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
 import com.example.mymoviecatalogapp.ui.screens.details.formatLargeNumber
+import kotlin.math.roundToInt
 
 @Composable
 fun MovieCatalogListScreen(
@@ -83,7 +91,7 @@ private fun MovieCatalogListScreen(
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
     onMovieClick: ((movieId : String) -> Unit)? = null,
 ){
-    var isFilterMode by remember { mutableStateOf(false) }
+    var isFilterMode by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
@@ -112,8 +120,18 @@ private fun MovieCatalogListScreen(
                             Text(text = "Filter")
                         }
                     }else{
-
+                        Button(
+                            onClick = {},
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF9C27B0),
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(50)
+                        ){
                             Text(text = "Clear All")
+                        }
+
+
 
                     }
                 }
@@ -121,7 +139,7 @@ private fun MovieCatalogListScreen(
         },
         content = { paddingValues ->
             if(isFilterMode){
-                FilterOptionContent(paddingValues,onIntent)
+                FilterOptionContent(paddingValues,state,onIntent)
             }else{
                 MovieCatalogContent(
                     paddingValues,
@@ -138,18 +156,152 @@ private fun MovieCatalogListScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterOptionContent(
     paddingValues: PaddingValues,
+    state: MovieCatalogListContract.UiState,
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
 ) {
+    var sliderPosition by rememberSaveable() { mutableFloatStateOf(6.5f) }
+    var yearFrom by rememberSaveable { mutableStateOf("") }
+    var yearTo by rememberSaveable { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
             .padding(16.dp)
+            .verticalScroll(rememberScrollState())
     ) {
-        Text("Stay tuned")
+        Text(text = "Search",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+        )
+        OutlinedTextField(
+            value = state.query ?: "",
+            onValueChange = { newQuery ->
+                onIntent(MovieCatalogListContract.Intent.SearchChanged(newQuery))
+            },
+            label = {
+                Text("Search by movie title...")
+                    },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
+        Text(text = "Genre",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+        )
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ){
+            state.genres?.forEach { genre ->
+                val isSelected = state.selectedGenreId == genre.id
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (isSelected) Color(0xFF9C27B0) else Color.LightGray.copy(alpha = 0.2f)
+                        )
+                        .clickable {
+                            onIntent(MovieCatalogListContract.Intent.GenreSelected(genre.id))
+                        }
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = genre.name,
+                        color = if (isSelected) Color.White else Color.Black,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        Text(text = "Year range",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = yearFrom,
+                onValueChange = { yearFrom = it },
+                label = { Text("From") },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = yearTo,
+                onValueChange = { yearTo = it },
+                label = { Text("To") },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true
+            )
+        }
+
+
+
+        Text(text = "Minimum rating",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 24.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ){
+
+            Text(
+                text = sliderPosition.toString(),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color(0xFF9C27B0),
+                fontWeight = FontWeight.Bold
+            )
+            Slider(
+                value = sliderPosition,
+                onValueChange = { sliderPosition = ((it*10).roundToInt() / 10.0).toFloat() },
+                valueRange = 0f..10f,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = Color(0xFF9C27B0),
+                    activeTrackColor = Color(0xFF9C27B0),
+                    inactiveTrackColor = Color(0xFF9C27B0).copy(alpha = 0.24f),
+                    activeTickColor = Color.White.copy(alpha = 0.5f),
+                    inactiveTickColor = Color(0xFF9C27B0).copy(alpha = 0.5f)
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = {    },
+            modifier = Modifier
+                .fillMaxWidth(0.7f)
+                .align(Alignment.CenterHorizontally),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF9C27B0),
+                contentColor = Color.White
+            ),
+            shape = RoundedCornerShape(50),
+            contentPadding = PaddingValues(vertical = 12.dp)
+        ){
+            Text(text = "Apply Filters", style = MaterialTheme.typography.titleMedium)
+        }
+
 
     }
 }
