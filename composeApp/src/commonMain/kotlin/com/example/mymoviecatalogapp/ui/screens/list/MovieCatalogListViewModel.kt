@@ -25,8 +25,20 @@ class MovieCatalogListViewModel(
             is MovieCatalogListContract.Intent.LoadMovies -> fetchMovies()
             is MovieCatalogListContract.Intent.LoadGenres -> fetchGenres()
             is MovieCatalogListContract.Intent.SearchChanged -> fetchMovies(intent.query)
-            is MovieCatalogListContract.Intent.ClearFilters ->  fetchMovies(query = null, sort = "Rating")
             is MovieCatalogListContract.Intent.SortChanged -> fetchMovies(sort = intent.newSort)
+            is MovieCatalogListContract.Intent.ClearFilters -> {
+                _state.update {
+                    it.copy(
+                        query = null,
+                        selectedGenreId = null,
+                        yearFrom = 1920,
+                        yearTo = 2026,
+                        minRating = null,
+                        sort = "Rating"
+                    )
+                }
+                fetchMovies(query = null, sort = "Rating")
+            }
             is MovieCatalogListContract.Intent.GenreSelected -> {
                 _state.update { it ->
                     val newId = if (it.selectedGenreId == intent.genreId){
@@ -37,6 +49,21 @@ class MovieCatalogListViewModel(
                     }
                     it.copy(selectedGenreId = newId)
                 }
+            }
+            is MovieCatalogListContract.Intent.ApplyFilters -> {
+                _state.update {
+                    it.copy(
+                        yearTo = intent.yearTo,
+                        yearFrom = intent.yearFrom,
+                        minRating = intent.minRating
+                    )
+
+                }
+                fetchMovies(
+                    yearFrom = intent.yearFrom,
+                    yearTo = intent.yearTo,
+                    minRating = intent.minRating
+                )
             }
 
         }
@@ -57,7 +84,11 @@ class MovieCatalogListViewModel(
 
     private fun fetchMovies(
         query: String? = _state.value.query,
-        sort: String = _state.value.sort
+        sort: String = _state.value.sort,
+        genreId: Int? = _state.value.selectedGenreId,
+        minRating: Float? = _state.value.minRating,
+        yearFrom: Int? = _state.value.yearFrom,
+        yearTo: Int? = _state.value.yearTo
     ){
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, query = query, sort = sort) }
@@ -71,9 +102,21 @@ class MovieCatalogListViewModel(
                     else -> "imdb_rating" to "desc"
                 }
 
-                val movies = movieRepository.fetchAllMovies(query = query, sortBy = sortBy, sortOrder = sortOrder)
+                val movies = movieRepository.fetchAllMovies(
+                    query = query,
+                    sortBy = sortBy,
+                    sortOrder = sortOrder,
+                    genreId = genreId,
+                    minRating = minRating,
+                    yearFrom = yearFrom,
+                    yearTo = yearTo
+                )
                 _state.update {
-                    it.copy( movies=movies, isLoading = false, error = null)
+                    it.copy(
+                        movies=movies.items,
+                        totalResults = movies.totalItems,
+                        isLoading = false,
+                        error = null)
                 }
 
             }catch (e: Exception){

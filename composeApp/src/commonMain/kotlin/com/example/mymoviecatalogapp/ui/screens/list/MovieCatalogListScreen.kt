@@ -18,12 +18,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +35,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -58,11 +62,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
 import com.example.mymoviecatalogapp.ui.screens.details.formatLargeNumber
+import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
@@ -121,7 +127,10 @@ private fun MovieCatalogListScreen(
                         }
                     }else{
                         Button(
-                            onClick = {},
+                            onClick = {
+                                onIntent(MovieCatalogListContract.Intent.ClearFilters)
+                                isFilterMode = false
+                            },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF9C27B0),
                                 contentColor = Color.White
@@ -139,7 +148,12 @@ private fun MovieCatalogListScreen(
         },
         content = { paddingValues ->
             if(isFilterMode){
-                FilterOptionContent(paddingValues,state,onIntent)
+                FilterOptionContent(
+                    paddingValues,
+                    state,
+                    onIntent,
+                    onFiltersApplied = { isFilterMode = false }
+                )
             }else{
                 MovieCatalogContent(
                     paddingValues,
@@ -162,10 +176,11 @@ fun FilterOptionContent(
     paddingValues: PaddingValues,
     state: MovieCatalogListContract.UiState,
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
+    onFiltersApplied: () -> Unit
 ) {
     var sliderPosition by rememberSaveable() { mutableFloatStateOf(6.5f) }
-    var yearFrom by rememberSaveable { mutableStateOf("") }
-    var yearTo by rememberSaveable { mutableStateOf("") }
+    var yearFrom by rememberSaveable { mutableStateOf("1920") }
+    var yearTo by rememberSaveable { mutableStateOf("2026") }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -234,19 +249,41 @@ fun FilterOptionContent(
         ) {
             OutlinedTextField(
                 value = yearFrom,
-                onValueChange = { yearFrom = it },
+                onValueChange = { if (it.all { char -> char.isDigit() }) yearFrom = it },
                 label = { Text("From") },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(12.dp),
-                singleLine = true
+                singleLine = true,
+                leadingIcon = {
+                    IconButton(onClick = { yearFrom = updateYear(yearFrom, -1) }) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                    }
+                },
+                trailingIcon = {
+                    IconButton(onClick = { yearFrom = updateYear(yearFrom, 1) }) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             OutlinedTextField(
                 value = yearTo,
-                onValueChange = { yearTo = it },
+                onValueChange = { if (it.all { char -> char.isDigit() }) yearTo = it },
                 label = { Text("To") },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(12.dp),
-                singleLine = true
+                singleLine = true,
+                leadingIcon = {
+                    IconButton(onClick = { yearTo = updateYear(yearTo, -1) }) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                    }
+                },
+                trailingIcon = {
+                    IconButton(onClick = { yearTo = updateYear(yearTo, 1) }) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
 
@@ -288,7 +325,10 @@ fun FilterOptionContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
-            onClick = {    },
+            onClick = {
+                onIntent(MovieCatalogListContract.Intent.ApplyFilters(yearFrom.toInt(),yearTo.toInt(),sliderPosition))
+                onFiltersApplied()
+            },
             modifier = Modifier
                 .fillMaxWidth(0.7f)
                 .align(Alignment.CenterHorizontally),
@@ -324,7 +364,8 @@ private fun MovieCatalogContent(
             selectedSort = state.sort,
             onSortSelected = { newSort ->
                 onIntent(MovieCatalogListContract.Intent.SortChanged(newSort))
-            }
+            },
+            state = state
         )
         Column(
             modifier = Modifier
@@ -481,7 +522,8 @@ private fun MoviesListItem(
 @Composable
 fun SortSection(
     selectedSort: String,
-    onSortSelected: (String) -> Unit
+    onSortSelected: (String) -> Unit,
+    state: MovieCatalogListContract.UiState
 ){
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("Rating", "Year", "Title", "Popularity")
@@ -502,20 +544,27 @@ fun SortSection(
                     .clip(RoundedCornerShape(24.dp)),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Sort by: $selectedSort",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Icon(
-                        imageVector = if(expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                        contentDescription = null
-                    )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Sort by: $selectedSort",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Icon(
+                            imageVector = if(expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                            contentDescription = null
+                        )
+
+                    }
+
                 }
+
             }
             ExposedDropdownMenu(
                 expanded = expanded,
@@ -532,8 +581,21 @@ fun SortSection(
                 }
             }
         }
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = "${state.totalResults} movies found",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray,
+            modifier = Modifier.padding(start = 8.dp)
+        )
+
     }
 
 
 }
 
+fun updateYear(current: String, delta: Int): String {
+    val currentYear = current.toIntOrNull() ?: 1920
+    val newYear = (currentYear + delta).coerceIn(1920, 2026)
+    return newYear.toString()
+}

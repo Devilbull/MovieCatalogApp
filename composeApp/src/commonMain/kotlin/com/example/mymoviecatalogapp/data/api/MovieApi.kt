@@ -19,7 +19,11 @@ interface MovieApi {
         @Query("page") page: Int = 1,
         @Query("page_size") pageSize: Int = 30,
         @Query("sort_by") sortBy: String? = null,
-        @Query("sort_order") sortOrder: String? = null
+        @Query("sort_order") sortOrder: String? = null,
+        @Query("genre_id") genreId: Int? = null,
+        @Query("min_rating") minRating: Float? = null,
+        @Query("min_year") yearFrom: Int? = null,
+        @Query("max_year") yearTo: Int? = null
     ): PaginatedResponse<MovieItem>
 
     @GET("movies/{id}")
