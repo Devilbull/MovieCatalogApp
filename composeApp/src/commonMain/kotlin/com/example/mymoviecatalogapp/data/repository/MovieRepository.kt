@@ -6,10 +6,19 @@ import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
+import com.example.mymoviecatalogapp.data.model.PaginatedResponse
 import kotlinx.coroutines.flow.Flow
 
 interface MovieRepository {
-    suspend fun fetchAllMovies(query: String? = null, page: Int = 1,sortBy: String? = null, sortOrder: String? = null): List<MovieItem>
+    suspend fun fetchAllMovies(query: String? = null,
+                               page: Int = 1,
+                               sortBy: String? = null,
+                               sortOrder: String? = null,
+                               genreId: Int? = null,
+                               minRating: Float? = null,
+                               yearFrom: Int? = null,
+                               yearTo: Int? = null
+    ): PaginatedResponse<MovieItem>
     suspend fun fetchMovieById(id: String): MovieDetails?
 
     suspend fun fetchMovieTrailerById(id: String, type : String? = null): List<MovieTrailerItem>

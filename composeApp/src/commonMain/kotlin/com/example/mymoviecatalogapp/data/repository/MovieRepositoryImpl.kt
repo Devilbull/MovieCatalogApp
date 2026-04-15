@@ -17,9 +17,27 @@ class MovieRepositoryImpl(
     private val movieApi: MovieApi
 ) : MovieRepository {
 
-    override suspend fun fetchAllMovies(query: String?, page: Int, sortBy: String?, sortOrder: String?): List<MovieItem> {
-        Napier.d(tag = "MOJA_APLIKACIJA") {"Šaljem API-ju sort ključ: $sortBy"}
-        return movieApi.getAllMovies(query = query, page = page,sortBy = sortBy,sortOrder = sortOrder).items
+    override suspend fun fetchAllMovies(
+        query: String?,
+        page: Int,
+        sortBy: String?,
+        sortOrder: String?,
+        genreId: Int? ,
+        minRating: Float?,
+        yearFrom: Int?,
+        yearTo: Int?
+    ): PaginatedResponse<MovieItem> {
+        //Napier.d(tag = "MOJA_APLIKACIJA") {"Šaljem API-ju sort ključ: $sortBy"}
+        return movieApi.getAllMovies(
+            query = query,
+            page = page,
+            sortBy = sortBy,
+            sortOrder = sortOrder,
+            genreId = genreId,
+            minRating = minRating,
+            yearFrom = yearFrom,
+            yearTo = yearTo
+        )
     }
 
     override suspend fun fetchMovieById(id: String): MovieDetails? {
