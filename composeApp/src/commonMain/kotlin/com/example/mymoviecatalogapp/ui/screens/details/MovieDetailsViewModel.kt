@@ -31,6 +31,10 @@ class MovieDetailsViewModel(
         when(intent){
             is MovieDetailsContract.Intent.LoadMovie -> loadMovie(argMoviesId)
             is MovieDetailsContract.Intent.OpenTrailer -> openTrailer(argMoviesId)
+            is MovieDetailsContract.Intent.Retry -> {
+                _state.update { it.copy(error = null, isLoading = true) }
+                loadMovie(argMoviesId)
+            }
 
         }
 
@@ -41,7 +45,7 @@ class MovieDetailsViewModel(
     }
 
 
-    //TODO kad vidimo koji state cu koristiti ovde
+
     private fun loadMovie(argMoviesId: String){
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true)  }

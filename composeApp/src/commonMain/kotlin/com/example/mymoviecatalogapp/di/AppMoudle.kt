@@ -37,7 +37,7 @@ val appModule = module {
                         println("HTTP_LOG: $message")
                     }
                 }
-                level = io.ktor.client.plugins.logging.LogLevel.BODY
+                level = LogLevel.BODY
             }
         }
 

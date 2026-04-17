@@ -31,7 +31,7 @@ fun MovieCatalogNavigation(
         ) {
             val viewModel = koinViewModel<MovieCatalogListViewModel>()
 
-            // TODO Movie Catalog screen
+
             MovieCatalogListScreen(
                 viewModel = viewModel,
                 onMovieClick = {

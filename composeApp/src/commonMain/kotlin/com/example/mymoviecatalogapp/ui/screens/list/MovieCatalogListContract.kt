@@ -18,6 +18,7 @@ interface MovieCatalogListContract {
         val minRating: Float? = null,
         val error: Throwable? = null,
         val query: String? = null,
+        val resetFiltersTrigger: Int = 0
     ){
 
     }

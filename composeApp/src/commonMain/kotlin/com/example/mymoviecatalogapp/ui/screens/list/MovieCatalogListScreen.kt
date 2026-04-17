@@ -49,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -129,7 +130,7 @@ private fun MovieCatalogListScreen(
                         Button(
                             onClick = {
                                 onIntent(MovieCatalogListContract.Intent.ClearFilters)
-                                isFilterMode = false
+
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF9C27B0),
@@ -178,9 +179,19 @@ fun FilterOptionContent(
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
     onFiltersApplied: () -> Unit
 ) {
-    var sliderPosition by rememberSaveable() { mutableFloatStateOf(6.5f) }
-    var yearFrom by rememberSaveable { mutableStateOf("1920") }
-    var yearTo by rememberSaveable { mutableStateOf("2026") }
+    var sliderPosition by rememberSaveable(state.resetFiltersTrigger) {
+        mutableFloatStateOf(state.minRating ?: 0f)
+    }
+
+    var yearFrom by rememberSaveable(state.resetFiltersTrigger) {
+        mutableStateOf(state.yearFrom?.toString() ?: "1920")
+    }
+
+    var yearTo by rememberSaveable(state.resetFiltersTrigger) {
+        mutableStateOf(state.yearTo?.toString() ?: "2026")
+    }
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
