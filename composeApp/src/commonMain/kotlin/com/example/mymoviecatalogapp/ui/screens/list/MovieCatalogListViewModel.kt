@@ -34,7 +34,8 @@ class MovieCatalogListViewModel(
                         yearFrom = 1920,
                         yearTo = 2026,
                         minRating = null,
-                        sort = "Rating"
+                        sort = "Rating",
+                        resetFiltersTrigger = it.resetFiltersTrigger + 1
                     )
                 }
                 fetchMovies(query = null, sort = "Rating")

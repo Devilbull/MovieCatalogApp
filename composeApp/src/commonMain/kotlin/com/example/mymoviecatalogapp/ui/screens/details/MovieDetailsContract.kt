@@ -22,6 +22,7 @@ interface MovieDetailsContract {
     sealed interface Intent {
         data object LoadMovie : Intent
         data class OpenTrailer(val url: String) : Intent
+        data object Retry : Intent
     }
 
 }
