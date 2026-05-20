@@ -2,6 +2,7 @@ package com.example.mymoviecatalogapp.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -12,6 +13,11 @@ import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsScreen
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListScreen
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
+import com.example.mymoviecatalogapp.ui.screens.login.LoginScreen
+import com.example.mymoviecatalogapp.ui.screens.login.LoginViewModel
+import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpScreen
+import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
+import com.example.mymoviecatalogapp.ui.screens.start.StartingPageScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -26,6 +32,59 @@ fun MovieCatalogNavigation(
         navController = navController,
         startDestination = startDestination
     ){
+        composable(
+            route = "start"
+        ){
+            StartingPageScreen(
+                onLoginClick = {
+                    navController.navigateToLoginScreen()
+                },
+                onSignUpClick = {
+                    navController.navigateToSingUpScreen()
+                }
+            )
+        }
+
+        composable(
+            route = "login"
+        ){
+            val viewModel = koinViewModel<LoginViewModel>()
+            LoginScreen(
+                viewModel = viewModel,
+                onBackClick = {
+                    navController.navigateUp()
+                },
+                onLoginSuccess = {
+                    navController.navigate("movieCatalog") {
+                        popUpTo("start") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+
+        }
+
+        composable(
+            route = "signUp"
+        ){
+            val viewModel = koinViewModel<SignUpViewModel>()
+            SignUpScreen(
+                viewModel = viewModel,
+                onBackClick = {
+                    navController.navigateUp()
+                },
+                onSignUpSuccess = {
+                    navController.navigate("login") {
+                        popUpTo("signUp") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+
+        }
+
         composable(
             route = "movieCatalog"
         ) {
@@ -64,6 +123,13 @@ fun MovieCatalogNavigation(
 
 private fun NavController.navigateToMoviesDetails(movieId: String){
     navigate("movieCatalog/$movieId")
+}
+
+private fun NavController.navigateToLoginScreen(){
+    navigate("login")
+}
+private fun NavController.navigateToSingUpScreen(){
+    navigate("signUp")
 }
 
 const val MOVIE_ID = "movieId"
