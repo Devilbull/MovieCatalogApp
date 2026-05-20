@@ -82,7 +82,7 @@ fun MovieCatalogListScreen(
     MovieCatalogListScreen(
         state = state,
         onIntent = {
-            intent -> viewModel.onIntent(intent)
+            intent -> viewModel.setEvent(intent)
         },
         onMovieClick = onMovieClick,
 

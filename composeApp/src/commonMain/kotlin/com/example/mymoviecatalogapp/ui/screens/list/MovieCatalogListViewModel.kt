@@ -3,8 +3,10 @@ package com.example.mymoviecatalogapp.ui.screens.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -15,87 +17,108 @@ class MovieCatalogListViewModel(
     private val _state = MutableStateFlow(MovieCatalogListContract.UiState())
     val state = _state.asStateFlow()
 
-    init {
-        onIntent(MovieCatalogListContract.Intent.LoadMovies)
-        fetchGenres()
+    private fun setState(reducer: MovieCatalogListContract.UiState.() -> MovieCatalogListContract.UiState) {
+        _state.getAndUpdate(reducer)
+    }
+    private val events = MutableSharedFlow<MovieCatalogListContract.Intent>()
+    fun setEvent(event: MovieCatalogListContract.Intent) = viewModelScope.launch {
+        events.emit(event)
     }
 
-    fun onIntent(intent: MovieCatalogListContract.Intent){
-        when(intent){
-            is MovieCatalogListContract.Intent.LoadMovies -> fetchMovies()
-            is MovieCatalogListContract.Intent.LoadGenres -> fetchGenres()
-            is MovieCatalogListContract.Intent.SearchChanged -> fetchMovies(intent.query)
-            is MovieCatalogListContract.Intent.SortChanged -> fetchMovies(sort = intent.newSort)
-            is MovieCatalogListContract.Intent.ClearFilters -> {
-                _state.update {
-                    it.copy(
-                        query = null,
-                        selectedGenreId = null,
-                        yearFrom = 1920,
-                        yearTo = 2026,
-                        minRating = null,
-                        sort = "Rating",
-                        resetFiltersTrigger = it.resetFiltersTrigger + 1
-                    )
-                }
-                fetchMovies(query = null, sort = "Rating")
-            }
-            is MovieCatalogListContract.Intent.GenreSelected -> {
-                _state.update { it ->
-                    val newId = if (it.selectedGenreId == intent.genreId){
-                        null
-                    }
-                    else{
-                        intent.genreId
-                    }
-                    it.copy(selectedGenreId = newId)
-                }
-            }
-            is MovieCatalogListContract.Intent.ApplyFilters -> {
-                _state.update {
-                    it.copy(
-                        yearTo = intent.yearTo,
-                        yearFrom = intent.yearFrom,
-                        minRating = intent.minRating
-                    )
+    init {
+        observeEvents()
+        setEvent(MovieCatalogListContract.Intent.LoadMovies)
+        setEvent(MovieCatalogListContract.Intent.LoadGenres)
 
+    }
+
+
+    private fun observeEvents() {
+        viewModelScope.launch {
+            events.collect {
+                intent ->
+                when(intent){
+                    is MovieCatalogListContract.Intent.LoadMovies -> fetchMovies()
+                    is MovieCatalogListContract.Intent.LoadGenres -> fetchGenres()
+                    is MovieCatalogListContract.Intent.SearchChanged -> {
+                        setState { copy(query = intent.query) }
+                        fetchMovies()
+                    }
+                    is MovieCatalogListContract.Intent.SortChanged -> {
+                        setState { copy(sort = intent.newSort) }
+                        fetchMovies()
+                    }
+                    is MovieCatalogListContract.Intent.ClearFilters -> clearMovieFilters()
+                    is MovieCatalogListContract.Intent.GenreSelected -> {
+                        selectedGenre(genreId = intent.genreId)
+                        fetchMovies()
+                    }
+                    is MovieCatalogListContract.Intent.ApplyFilters -> applyMovieFilters(intent)
                 }
-                fetchMovies(
-                    yearFrom = intent.yearFrom,
-                    yearTo = intent.yearTo,
-                    minRating = intent.minRating
-                )
             }
+        }
+    }
+
+    private fun clearMovieFilters() {
+        setState {
+            copy(
+                query = null,
+                selectedGenreId = null,
+                yearFrom = 1920,
+                yearTo = 2026,
+                minRating = null,
+                sort = "Rating",
+                resetFiltersTrigger = resetFiltersTrigger + 1
+            )
+        }
+        fetchMovies()
+    }
+
+    private fun selectedGenre(genreId: Int){
+        setState {
+            val newId = if (selectedGenreId == genreId){
+                null
+            }else {
+                genreId
+            }
+            copy(selectedGenreId = newId)
+        }
+    }
+    private  fun applyMovieFilters(intent: MovieCatalogListContract.Intent.ApplyFilters){
+        setState {
+            copy(
+                yearTo = intent.yearTo,
+                yearFrom = intent.yearFrom,
+                minRating = intent.minRating
+            )
 
         }
+        fetchMovies()
 
     }
+
+
+
 
 
     private fun fetchGenres(){
         viewModelScope.launch {
             try{
                 val genres = movieRepository.fetchAllGenres()
-                _state.update { it.copy(genres = genres) }
+                setState { copy(genres = genres) }
             }catch (e: Exception){
-                _state.update { it.copy( error = e) }
+                setState { copy( error = e) }
             }
         }
     }
 
-    private fun fetchMovies(
-        query: String? = _state.value.query,
-        sort: String = _state.value.sort,
-        genreId: Int? = _state.value.selectedGenreId,
-        minRating: Float? = _state.value.minRating,
-        yearFrom: Int? = _state.value.yearFrom,
-        yearTo: Int? = _state.value.yearTo
-    ){
+    private fun fetchMovies(){
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, query = query, sort = sort) }
+            val current = _state.value
+            setState  { copy(isLoading = true) }
 
             try{
-                val (sortBy, sortOrder) = when (sort) {
+                val (sortBy, sortOrder) = when (current.sort) {
                     "Rating" -> "imdb_rating" to "desc"
                     "Popularity" -> "imdb_votes" to "desc"
                     "Year" -> "year" to "desc"
@@ -104,16 +127,16 @@ class MovieCatalogListViewModel(
                 }
 
                 val movies = movieRepository.fetchAllMovies(
-                    query = query,
+                    query = current.query,
                     sortBy = sortBy,
                     sortOrder = sortOrder,
-                    genreId = genreId,
-                    minRating = minRating,
-                    yearFrom = yearFrom,
-                    yearTo = yearTo
+                    genreId = current.selectedGenreId,
+                    minRating = current.minRating,
+                    yearFrom = current.yearFrom,
+                    yearTo = current.yearTo
                 )
-                _state.update {
-                    it.copy(
+                setState  {
+                    copy(
                         movies=movies.items,
                         totalResults = movies.totalItems,
                         isLoading = false,
@@ -121,7 +144,7 @@ class MovieCatalogListViewModel(
                 }
 
             }catch (e: Exception){
-                _state.update { it.copy(isLoading = false, error = e) }
+                setState  { copy(isLoading = false, error = e) }
             }
         }
     }
