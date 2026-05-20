@@ -60,7 +60,7 @@ fun  MovieDetailsScreen(
     MovieDetailsScreen(
         state = state,
         onIntent = {
-            intent -> viewModel.onIntent(intent)
+            intent -> viewModel.setEvent(intent)
         },
         onClose = onClose,
     )
