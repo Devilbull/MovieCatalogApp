@@ -1,0 +1,142 @@
+package com.example.mymoviecatalogapp.ui.screens.login
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
+import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListContract
+
+@Composable
+fun LoginScreen(
+    viewModel: LoginViewModel,
+    onBackClick: () -> Unit,
+    onLoginSuccess: () -> Unit
+){
+    val state by viewModel.state.collectAsState()
+
+    LoginScreen(
+        state = state,
+        onIntent = {
+            intent -> viewModel.setEvent(intent)
+                   },
+        onBackClick = onBackClick,
+        onLoginClick = onLoginSuccess
+    )
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LoginScreen(
+    state: LoginContract.UiState,
+    onIntent: (LoginContract.Intent) -> Unit,
+    onBackClick: () -> Unit,
+    onLoginClick: () -> Unit
+){
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(text = "Login Form")
+                },
+                navigationIcon = {
+                    AppBarIcon(
+                        icon = Icons.AutoMirrored.Default.ArrowBack,
+                        onClick = onBackClick
+                    )
+                }
+            )
+        },
+        content = { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ){
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    OutlinedTextField(
+                        value = state.username ,
+                        onValueChange = {
+                            onIntent(LoginContract.Intent.UsernameChanged(text = it))
+                        },
+                        label = {
+                            Text("Username")
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = state.password,
+                        onValueChange = {
+                            onIntent(LoginContract.Intent.PasswordChanged(text = it))
+                        },
+                        label = {
+                            Text("Password")
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = onLoginClick,
+                        modifier = Modifier.fillMaxWidth(0.8f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF9C27B0),
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(vertical = 14.dp)
+                    ) {
+                        Text(text = "Login", style = MaterialTheme.typography.titleMedium)
+                    }
+
+                }
+
+            }
+
+        }
+    )
+}

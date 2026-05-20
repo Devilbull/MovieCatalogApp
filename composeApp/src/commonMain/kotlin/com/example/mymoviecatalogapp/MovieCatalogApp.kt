@@ -24,7 +24,7 @@ fun MovieCatalogApp(){
         modules(appModule)
     }) {
         MovieCatalogNavigation(
-            startDestination = "movieCatalog"
+            startDestination = "start"
         )
     }
 }

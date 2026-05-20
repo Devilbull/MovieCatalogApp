@@ -5,6 +5,8 @@ import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.data.repository.MovieRepositoryImpl
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
+import com.example.mymoviecatalogapp.ui.screens.login.LoginViewModel
+import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.Logger
@@ -60,4 +62,6 @@ val appModule = module {
     // 4. ViewModeli
     viewModelOf(::MovieCatalogListViewModel)
     viewModelOf(::MovieDetailsViewModel)
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::SignUpViewModel)
 }
