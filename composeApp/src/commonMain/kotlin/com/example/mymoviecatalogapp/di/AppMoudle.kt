@@ -1,6 +1,10 @@
 package com.example.mymoviecatalogapp.di
 
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.example.mymoviecatalogapp.data.api.MovieApi
+import com.example.mymoviecatalogapp.data.db.AppDatabase
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.data.repository.MovieRepositoryImpl
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
@@ -15,13 +19,23 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import io.github.aakira.napier.Napier
-
 val appModule = module {
 
+/*   single<AppDatabase> {
+        get<RoomDatabase.Builder<AppDatabase>>()
+            .setDriver(BundledSQLiteDriver())
+            .fallbackToDestructiveMigration(
+                dropAllTables = TODO()
+            )
+            .build()
+    }*/
+
+
+    single {
+        get<AppDatabase>().movieDao()
+    }
 
     single {
         HttpClient {
@@ -56,7 +70,9 @@ val appModule = module {
 
     // 3. Repository
     single<MovieRepository> {
-        MovieRepositoryImpl(get())
+        MovieRepositoryImpl(
+                movieApi = get(),
+                movieDao = get())
     }
 
     // 4. ViewModeli

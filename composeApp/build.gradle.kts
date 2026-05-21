@@ -38,6 +38,8 @@ kotlin {
 
         // Room
         implementation(libs.room.runtime.android)
+
+        implementation("io.insert-koin:koin-android:4.0.0")
     }
         commonMain.dependencies {
             // Compose Multiplatform
