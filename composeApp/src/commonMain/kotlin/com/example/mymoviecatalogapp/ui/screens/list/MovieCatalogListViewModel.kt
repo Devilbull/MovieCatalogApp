@@ -6,6 +6,7 @@ import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -126,22 +127,26 @@ class MovieCatalogListViewModel(
                     else -> "imdb_rating" to "desc"
                 }
 
-                val movies = movieRepository.fetchAllMovies(
+               movieRepository.fetchAllMovies(
                     query = current.query,
+                    page = 1,
                     sortBy = sortBy,
                     sortOrder = sortOrder,
                     genreId = current.selectedGenreId,
                     minRating = current.minRating,
                     yearFrom = current.yearFrom,
                     yearTo = current.yearTo
-                )
-                setState  {
-                    copy(
-                        movies=movies.items,
-                        totalResults = movies.totalItems,
-                        isLoading = false,
-                        error = null)
+                ).collect {
+                    listofMovies ->
+                        setState  {
+                            copy(
+                                movies= listofMovies,
+                                isLoading = false,
+                                error = null)
+                    }
+
                 }
+
 
             }catch (e: Exception){
                 setState  { copy(isLoading = false, error = e) }

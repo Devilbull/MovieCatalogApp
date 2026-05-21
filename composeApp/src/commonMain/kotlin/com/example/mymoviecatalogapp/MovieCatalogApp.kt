@@ -20,11 +20,9 @@ fun MovieCatalogApp(){
 
     }
 
-    KoinApplication(application = {
-        modules(appModule)
-    }) {
+
         MovieCatalogNavigation(
             startDestination = "start"
         )
-    }
+
 }

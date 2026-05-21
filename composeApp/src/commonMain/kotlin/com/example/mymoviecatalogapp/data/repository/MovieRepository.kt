@@ -1,5 +1,6 @@
 package com.example.mymoviecatalogapp.data.repository
 
+import com.example.mymoviecatalogapp.data.db.MovieData
 import com.example.mymoviecatalogapp.data.model.Genre
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
@@ -18,7 +19,7 @@ interface MovieRepository {
                                minRating: Float? = null,
                                yearFrom: Int? = null,
                                yearTo: Int? = null
-    ): PaginatedResponse<MovieItem>
+    ): Flow<List<MovieItem>>
     suspend fun fetchMovieById(id: String): MovieDetails?
 
     suspend fun fetchMovieTrailerById(id: String, type : String? = null): List<MovieTrailerItem>
