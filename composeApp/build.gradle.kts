@@ -95,6 +95,9 @@ kotlin {
             implementation("io.coil-kt.coil3:coil-compose:3.0.0-rc01")
             implementation("io.coil-kt.coil3:coil-network-ktor3:3.0.0-rc01")
 
+            implementation("androidx.datastore:datastore-preferences-core:1.1.1")
+            implementation("androidx.datastore:datastore-core:1.1.1")
+
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

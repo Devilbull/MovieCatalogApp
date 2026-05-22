@@ -18,6 +18,8 @@ class MovieCatalogListViewModel(
     private val _state = MutableStateFlow(MovieCatalogListContract.UiState())
     val state = _state.asStateFlow()
 
+    private var fetchedMovies: kotlinx.coroutines.Job? = null
+
     private fun setState(reducer: MovieCatalogListContract.UiState.() -> MovieCatalogListContract.UiState) {
         _state.getAndUpdate(reducer)
     }
@@ -114,9 +116,15 @@ class MovieCatalogListViewModel(
     }
 
     private fun fetchMovies(){
-        viewModelScope.launch {
+
+        fetchedMovies?.cancel()
+
+        fetchedMovies = viewModelScope.launch {
             val current = _state.value
-            setState  { copy(isLoading = true) }
+            
+            setState  {
+                copy(isLoading = true)
+            }
 
             try{
                 val (sortBy, sortOrder) = when (current.sort) {
@@ -141,6 +149,7 @@ class MovieCatalogListViewModel(
                         setState  {
                             copy(
                                 movies= listofMovies,
+                                totalResults = listofMovies.size ,
                                 isLoading = false,
                                 error = null)
                     }
@@ -149,7 +158,12 @@ class MovieCatalogListViewModel(
 
 
             }catch (e: Exception){
-                setState  { copy(isLoading = false, error = e) }
+                if (e !is kotlinx.coroutines.CancellationException){
+                    setState  {
+                        copy(isLoading = false, error = e)
+                    }
+                }
+
             }
         }
     }
