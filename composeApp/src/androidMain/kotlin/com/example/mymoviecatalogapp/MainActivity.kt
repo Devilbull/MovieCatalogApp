@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mymoviecatalogapp.di.appModule
+import com.example.mymoviecatalogapp.di.initKoin
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import org.koin.android.ext.koin.androidContext
@@ -19,7 +20,7 @@ class MainActivity : ComponentActivity() {
 
         Napier.base(DebugAntilog())
 
-        startKoin {
+        initKoin {
             androidContext(this@MainActivity)
             modules(appModule)
         }

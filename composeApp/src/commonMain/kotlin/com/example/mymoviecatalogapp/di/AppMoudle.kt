@@ -1,10 +1,13 @@
 package com.example.mymoviecatalogapp.di
 
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import com.example.mymoviecatalogapp.data.api.AuthApi
 import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.db.AppDatabase
+import com.example.mymoviecatalogapp.data.db.di.createDataStore
+import com.example.mymoviecatalogapp.data.repository.AuthRepository
+import com.example.mymoviecatalogapp.data.repository.AuthRepositoryImpl
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.data.repository.MovieRepositoryImpl
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
@@ -21,6 +24,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+
 val appModule = module {
 
 /*   single<AppDatabase> {
@@ -35,6 +39,17 @@ val appModule = module {
 
     single {
         get<AppDatabase>().movieDao()
+    }
+    single<DataStore<Preferences>> {
+
+        createDataStore()
+    }
+
+    single<AuthRepository> {
+        AuthRepositoryImpl(
+            authApi = get(),
+            dataStore = get()
+        )
     }
 
     single {
@@ -61,6 +76,14 @@ val appModule = module {
     }
 
     single<MovieApi> {
+        Ktorfit.Builder()
+            .httpClient(get<HttpClient>())
+            .baseUrl("https://rma.finlab.rs/")
+            .build()
+            .create()
+    }
+
+    single<AuthApi> {
         Ktorfit.Builder()
             .httpClient(get<HttpClient>())
             .baseUrl("https://rma.finlab.rs/")

@@ -8,7 +8,8 @@ interface SignUpContract {
         val username: String = "",
         val password: String = "",
         val isLoading: Boolean = false,
-        val error: Throwable? = null
+        val error: String? = null,
+        val isSuccess: Boolean = false
     )
 
     sealed interface Intent {

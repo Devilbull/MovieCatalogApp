@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,13 +43,20 @@ fun LoginScreen(
 ){
     val state by viewModel.state.collectAsState()
 
+    LaunchedEffect(state.isSuccess){
+        if(state.isSuccess){
+            onLoginSuccess()
+        }
+
+    }
+
     LoginScreen(
         state = state,
         onIntent = {
             intent -> viewModel.setEvent(intent)
                    },
-        onBackClick = onBackClick,
-        onLoginClick = onLoginSuccess
+        onBackClick = onBackClick
+
     )
 }
 
@@ -58,7 +67,6 @@ private fun LoginScreen(
     state: LoginContract.UiState,
     onIntent: (LoginContract.Intent) -> Unit,
     onBackClick: () -> Unit,
-    onLoginClick: () -> Unit
 ){
     Scaffold(
         topBar = {
@@ -82,6 +90,8 @@ private fun LoginScreen(
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ){
+
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -89,6 +99,15 @@ private fun LoginScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ){
+                    if(state.error != null){
+                        Text(
+                            text = state.error,
+                            color = Color.Red,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+
+
                     OutlinedTextField(
                         value = state.username ,
                         onValueChange = {
@@ -121,7 +140,9 @@ private fun LoginScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
-                        onClick = onLoginClick,
+                        onClick = {
+                            onIntent(LoginContract.Intent.LoggedIn)
+                        },
                         modifier = Modifier.fillMaxWidth(0.8f),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF9C27B0),
@@ -130,7 +151,11 @@ private fun LoginScreen(
                         shape = RoundedCornerShape(50),
                         contentPadding = PaddingValues(vertical = 14.dp)
                     ) {
-                        Text(text = "Login", style = MaterialTheme.typography.titleMedium)
+                        if (state.isLoading) {
+                            CircularProgressIndicator(color = Color.White)
+                        } else {
+                            Text(text = "Login", style = MaterialTheme.typography.titleMedium)
+                        }
                     }
 
                 }
