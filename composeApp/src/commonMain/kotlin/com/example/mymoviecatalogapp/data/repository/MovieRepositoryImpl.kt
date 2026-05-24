@@ -3,19 +3,19 @@ package com.example.mymoviecatalogapp.data.repository
 import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.db.MovieDao
 import com.example.mymoviecatalogapp.data.db.MovieData
+import com.example.mymoviecatalogapp.data.db.toMovieItem
 import com.example.mymoviecatalogapp.data.model.Genre
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
-import com.example.mymoviecatalogapp.data.model.PaginatedResponse
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 
 class MovieRepositoryImpl(
@@ -117,5 +117,51 @@ class MovieRepositoryImpl(
 
     override suspend fun fetchAllGenres(query: String?): List<Genre> {
         return movieApi.getGenres(query = query)
+    }
+
+    override fun getFavoriteMovies(): Flow<List<MovieItem>> {
+        return movieDao.getFavoriteMovies().map {
+            list ->
+                list.map { it.toMovieItem() }
+        }
+    }
+
+    override fun getWatchLaterMovies(): Flow<List<MovieItem>> {
+        return movieDao.getWatchLaterMovies().map {
+            list ->
+                list.map { it.toMovieItem() }
+        }
+    }
+
+    override suspend fun toggleFavorite(movieId: String, isFavoriteNow: Boolean) {
+        movieDao.updateFavorite(movieId,isFavoriteNow)
+
+        try{
+            if(isFavoriteNow){
+                movieApi.addMovieToFavorites(movieId)
+            }else{
+                movieApi.removeMovieFromFavorites(movieId)
+            }
+
+        }catch (e: Exception){
+            movieDao.updateFavorite(movieId, !isFavoriteNow)
+            throw e
+        }
+    }
+
+    override suspend fun toggleWatchlist(movieId: String, isWatchlistNow: Boolean) {
+        movieDao.updateWatchLaterList(movieId,isWatchlistNow)
+
+        try{
+            if(isWatchlistNow){
+                movieApi.addMovieToWatchLaterList(movieId)
+            }else{
+                movieApi.removeMovieFromWatchLaterList(movieId)
+            }
+
+        }catch (e: Exception){
+            movieDao.updateWatchLaterList(movieId, !isWatchlistNow)
+            throw e
+        }
     }
 }

@@ -13,4 +13,16 @@ interface MovieDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(movies: List<MovieData>)
+
+    @Query("UPDATE movies SET isFavorite = :isFav WHERE imdbId = :id")
+    suspend fun updateFavorite(id: String, isFav: Boolean)
+
+    @Query("UPDATE movies SET isWatchlist = :isWatch WHERE imdbId = :id")
+    suspend fun updateWatchLaterList(id: String, isWatch: Boolean)
+
+    @Query("SELECT * FROM movies WHERE isFavorite = 1")
+    fun getFavoriteMovies(): Flow<List<MovieData>>
+
+    @Query("SELECT * FROM movies WHERE isWatchlist = 1")
+    fun getWatchLaterMovies(): Flow<List<MovieData>>
 }

@@ -70,7 +70,9 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.content.negotiation)
+            implementation("io.ktor:ktor-client-auth:${libs.versions.ktor.get()}")
             implementation(libs.ktor.serialization.kotlinx.json)
+
 
             // Ktorfit
             implementation(libs.ktorfit.lib)

@@ -39,7 +39,8 @@ import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListContract
 fun LoginScreen(
     viewModel: LoginViewModel,
     onBackClick: () -> Unit,
-    onLoginSuccess: () -> Unit
+    onLoginSuccess: () -> Unit,
+
 ){
     val state by viewModel.state.collectAsState()
 
