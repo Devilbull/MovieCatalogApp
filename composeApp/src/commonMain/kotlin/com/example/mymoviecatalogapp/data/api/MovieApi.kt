@@ -1,14 +1,15 @@
 package com.example.mymoviecatalogapp.data.api
 
 import com.example.mymoviecatalogapp.data.model.Genre
-import com.example.mymoviecatalogapp.data.model.ImageItem
 import com.example.mymoviecatalogapp.data.model.MovieCast
 import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
 import com.example.mymoviecatalogapp.data.model.PaginatedResponse
+import de.jensklingenberg.ktorfit.http.DELETE
 import de.jensklingenberg.ktorfit.http.GET
+import de.jensklingenberg.ktorfit.http.POST
 import de.jensklingenberg.ktorfit.http.Path
 import de.jensklingenberg.ktorfit.http.Query
 
@@ -52,4 +53,32 @@ interface MovieApi {
     suspend fun getGenres(
         @Query("query") query: String? = null,
     ): List<Genre>
+
+    @GET("me/favorites")
+    suspend fun getFavoriteMovies(): List<MovieItem>
+
+    @POST("me/favorites/{movie_id}")
+    suspend fun addMovieToFavorites(
+        @Path("movie_id") id: String,
+    )
+
+    @DELETE("me/favorites/{movie_id}")
+    suspend fun removeMovieFromFavorites(
+        @Path("movie_id") id: String,
+    )
+
+
+    @GET("me/watchlist")
+    suspend fun getWatchLaterMovies(): List<MovieItem>
+
+    @POST("me/watchlist/{movie_id}")
+    suspend fun addMovieToWatchLaterList(
+        @Path("movie_id") id: String,
+    )
+    @DELETE("me/watchlist/{movie_id}")
+    suspend fun removeMovieFromWatchLaterList(
+        @Path("movie_id") id: String,
+    )
+
+
 }

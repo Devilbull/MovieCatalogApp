@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -76,6 +77,7 @@ import kotlin.math.roundToInt
 fun MovieCatalogListScreen(
     viewModel: MovieCatalogListViewModel,
     onMovieClick: (movieId: String) -> Unit,
+    onProfileClick: () -> Unit,
 ){
     val state by viewModel.state.collectAsState()
 
@@ -85,8 +87,9 @@ fun MovieCatalogListScreen(
             intent -> viewModel.setEvent(intent)
         },
         onMovieClick = onMovieClick,
-
+        onProfileClick = onProfileClick
         )
+
 
 
 }
@@ -97,6 +100,7 @@ private fun MovieCatalogListScreen(
     state: MovieCatalogListContract.UiState,
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
     onMovieClick: ((movieId : String) -> Unit)? = null,
+    onProfileClick: () -> Unit,
 ){
     var isFilterMode by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
@@ -116,15 +120,22 @@ private fun MovieCatalogListScreen(
                 },
                 actions = {
                     if(!isFilterMode){
-                        Button(
-                            onClick = { isFilterMode = true   },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF9C27B0),
-                                contentColor = Color.White
-                            ),
-                            shape = RoundedCornerShape(50)
-                        ){
-                            Text(text = "Filter")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AppBarIcon(
+                                icon = Icons.Default.Person,
+                                onClick = onProfileClick
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = { isFilterMode = true },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF9C27B0),
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(50)
+                            ){
+                                Text(text = "Filter")
+                            }
                         }
                     }else{
                         Button(

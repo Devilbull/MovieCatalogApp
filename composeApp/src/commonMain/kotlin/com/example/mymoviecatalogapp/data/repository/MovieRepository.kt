@@ -29,4 +29,10 @@ interface MovieRepository {
     suspend fun fetchMovieImagesById(id: String, type : String? = null): MovieImagesResponse
 
     suspend fun fetchAllGenres(query: String? = null) : List<Genre>
+
+    fun getFavoriteMovies(): Flow<List<MovieItem>>
+    fun getWatchLaterMovies(): Flow<List<MovieItem>>
+
+    suspend fun toggleFavorite(movieId: String, isFavoriteNow: Boolean)
+    suspend fun toggleWatchlist(movieId: String, isWatchlistNow: Boolean)
 }

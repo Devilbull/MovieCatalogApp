@@ -1,6 +1,8 @@
 package com.example.mymoviecatalogapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -15,6 +17,9 @@ import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListScreen
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
 import com.example.mymoviecatalogapp.ui.screens.login.LoginScreen
 import com.example.mymoviecatalogapp.ui.screens.login.LoginViewModel
+import com.example.mymoviecatalogapp.ui.screens.profile.ProfileContract
+import com.example.mymoviecatalogapp.ui.screens.profile.ProfileScreen
+import com.example.mymoviecatalogapp.ui.screens.profile.ProfileViewModel
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpScreen
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import com.example.mymoviecatalogapp.ui.screens.start.StartingPageScreen
@@ -64,6 +69,34 @@ fun MovieCatalogNavigation(
             )
 
         }
+        composable(
+            route = "profile"
+        ){
+            val viewModel = koinViewModel<ProfileViewModel>()
+
+            LaunchedEffect(Unit) {
+                viewModel.setEvent(ProfileContract.Intent.LoadProfileInfo)
+            }
+
+            LaunchedEffect(viewModel.state.collectAsState().value.isLoggedOut) {
+                if (viewModel.state.value.isLoggedOut) {
+                    navController.navigate("start") {
+                        popUpTo("movieCatalog") {
+                            inclusive = true
+                        }
+                    }
+                }
+            }
+
+            ProfileScreen(
+                viewModel = viewModel,
+                onBackClick = {
+                    navController.navigateUp()
+                },
+
+            )
+
+        }
 
         composable(
             route = "signUp"
@@ -95,7 +128,10 @@ fun MovieCatalogNavigation(
                 viewModel = viewModel,
                 onMovieClick = {
                     navController.navigateToMoviesDetails(movieId = it)
-                }
+                },
+                onProfileClick = {
+                  navController.navigate("profile")
+                },
             )
         }
 
@@ -118,6 +154,8 @@ fun MovieCatalogNavigation(
                 }
             )
         }
+
+
     }
 }
 

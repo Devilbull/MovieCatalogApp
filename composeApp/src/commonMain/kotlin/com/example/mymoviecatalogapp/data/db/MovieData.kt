@@ -23,7 +23,11 @@ data class MovieData(
     @SerialName("title")
     val title: String,
     @SerialName("year")
-    val year: Int
+    val year: Int,
+    @SerialName("favorite")
+    val isFavorite: Boolean = false,
+    @SerialName("watchlist")
+    val isWatchlist: Boolean = false
 )
 
 

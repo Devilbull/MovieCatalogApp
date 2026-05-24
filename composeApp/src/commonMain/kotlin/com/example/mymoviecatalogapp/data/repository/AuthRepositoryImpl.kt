@@ -8,6 +8,7 @@ import com.example.mymoviecatalogapp.data.api.AuthApi
 import com.example.mymoviecatalogapp.data.model.userDTO.AuthResponse
 import com.example.mymoviecatalogapp.data.model.userDTO.LoginRequest
 import com.example.mymoviecatalogapp.data.model.userDTO.SignUpRequest
+import com.example.mymoviecatalogapp.data.model.userDTO.UserDTO
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 
@@ -32,6 +33,9 @@ class AuthRepositoryImpl(
         return response
     }
 
+    override suspend fun getUserProfile(): UserDTO {
+        return authApi.getUserProfile()
+    }
 
     private suspend fun saveToken(token: String) {
         dataStore.edit { preferences ->
@@ -39,7 +43,7 @@ class AuthRepositoryImpl(
         }
     }
 
-    suspend fun logout(){
+    override suspend fun logout(){
         dataStore.edit { it.remove(TOKENS_KEY) }
     }
 
