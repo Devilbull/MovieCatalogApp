@@ -17,12 +17,16 @@ interface MovieDetailsContract {
         val cast: List<MovieCast>? = null,
         val isLoading: Boolean = false,
         val error: Throwable? = null,
+        val isFavorite: Boolean = false,
+        val isForWatchLater: Boolean = false
     )
 
     sealed interface Intent {
         data object LoadMovie : Intent
         data class OpenTrailer(val url: String) : Intent
         data object Retry : Intent
+        data object Favorite: Intent
+        data object WatchLater: Intent
     }
 
 }

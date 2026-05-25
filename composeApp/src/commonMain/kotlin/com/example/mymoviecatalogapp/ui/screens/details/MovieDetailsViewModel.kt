@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MovieDetailsViewModel(
@@ -54,15 +53,59 @@ class MovieDetailsViewModel(
                         }
                         loadMovie(argMoviesId)
                     }
+                    is MovieDetailsContract.Intent.Favorite ->{
+                        addMovieToFavorite(argMoviesId)
+                    }
+                    is MovieDetailsContract.Intent.WatchLater ->{
+                        addMovieToWatchLater(argMoviesId)
+                    }
 
                 }
             }
         }
     }
 
+    private fun addMovieToWatchLater(argMoviesId: String) {
+        viewModelScope.launch {
+            val movieWatchLaterStatus = _state.value.isForWatchLater
+            val nextMovieStatus = !movieWatchLaterStatus
+            try {
+                movieRepository.toggleWatchlist(argMoviesId,nextMovieStatus)
+
+                setState {
+                    copy( isForWatchLater = nextMovieStatus ,error = null)
+                }
+
+            }catch (e: Exception){
+                setState  {
+                    copy(isLoading = false, error = e)
+                }
+            }
+        }
+    }
+
+    private fun addMovieToFavorite(argMoviesId: String) {
+        viewModelScope.launch {
+            val movieFavStatus = _state.value.isFavorite
+            val nextMovieStatus = !movieFavStatus
+            try {
+                movieRepository.toggleFavorite(argMoviesId,nextMovieStatus)
+
+                setState {
+                    copy( isFavorite = nextMovieStatus ,error = null)
+                }
+
+            }catch (e: Exception){
+                setState  {
+                    copy(isLoading = false, error = e)
+                }
+            }
+        }
+    }
 
 
     private fun openTrailer(argMoviesId: String) {
+
 
     }
 
@@ -110,6 +153,28 @@ class MovieDetailsViewModel(
                     Napier.w(tag = "API_DEBUG") { "Nije pronađen nijedan adekvatan video za prikaz." }
                 }*/
 
+                launch {
+                    movieRepository.getFavoriteMovies().collect { favoriteList ->
+                        val isCurrentlyFav = favoriteList.any {
+                            it.imdbId == argMoviesId
+                        }
+                        setState {
+                            copy(isFavorite = isCurrentlyFav)
+                        }
+                    }
+                }
+
+                launch {
+                    movieRepository.getWatchLaterMovies().collect { watchLaterList ->
+                        val isCurrentlyWatchlist = watchLaterList.any {
+                            it.imdbId == argMoviesId
+                        }
+                        setState {
+                            copy(isForWatchLater = isCurrentlyWatchlist)
+                        }
+                    }
+                }
+
 
                 setState {
                     copy(
@@ -117,7 +182,8 @@ class MovieDetailsViewModel(
                         trailer = mainTrailer,
                         movieImages = movieImages,
                         cast = cast,
-                        isLoading = false, error = null
+                        isLoading = false,
+                        error = null
                     )
                 }
 
