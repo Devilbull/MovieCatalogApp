@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
+import com.example.mymoviecatalogapp.ui.screens.profile.ProfileContract
 import kotlin.math.roundToInt
 
 
@@ -190,7 +191,59 @@ private fun MovieDetailsScreen(
                             }
                         }
                     }
+                    Column(modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally){
+                        Button(
+                            onClick = {
+                                onIntent(MovieDetailsContract.Intent.Favorite)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9C27B0)),
+                            modifier = Modifier.fillMaxWidth(0.8f),
+                            shape = RoundedCornerShape(55),
+                        ){
+                            if(state.isFavorite){
+                                Text(
+                                    text = "Remove favorite",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }else{
+                                Text(
+                                    text = "Add favorite",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
 
+                        }
+                        Button(
+                            onClick = {
+                                onIntent(MovieDetailsContract.Intent.WatchLater)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9C27B0)),
+                            modifier = Modifier.fillMaxWidth(0.8f),
+                            shape = RoundedCornerShape(55),
+                        ){
+                            if(state.isForWatchLater){
+                                Text(
+                                    text = "Remove from watch later",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }else{
+                                Text(
+                                    text = "Watch later",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                            }
+
+                        }
+                    }
 
 
 
