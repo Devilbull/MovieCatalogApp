@@ -35,4 +35,8 @@ interface MovieRepository {
 
     suspend fun toggleFavorite(movieId: String, isFavoriteNow: Boolean)
     suspend fun toggleWatchlist(movieId: String, isWatchlistNow: Boolean)
+
+    suspend fun syncFavAndWatchLaterLists()
+
+    suspend fun clearFavaAndWatchLater()
 }

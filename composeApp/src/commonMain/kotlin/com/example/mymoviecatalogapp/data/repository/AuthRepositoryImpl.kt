@@ -6,9 +6,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.mymoviecatalogapp.data.api.AuthApi
 import com.example.mymoviecatalogapp.data.model.userDTO.AuthResponse
+import com.example.mymoviecatalogapp.data.model.userDTO.ErrorDTO
 import com.example.mymoviecatalogapp.data.model.userDTO.LoginRequest
 import com.example.mymoviecatalogapp.data.model.userDTO.SignUpRequest
 import com.example.mymoviecatalogapp.data.model.userDTO.UserDTO
+import io.ktor.client.call.body
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 
@@ -21,16 +25,29 @@ class AuthRepositoryImpl(
 
 
     override suspend fun signUp(request: SignUpRequest): AuthResponse {
-        val response = authApi.signUpUser(request)
-        saveToken(response.token)
-        return response
+        val response: HttpResponse = authApi.signUpUser(request)
+        if(response.status.isSuccess()){
+            val authResp = response.body<AuthResponse>()
+            saveToken(authResp.token)
+            return authResp
+        }else{
+            val error = response.body<ErrorDTO>()
+            throw Exception(error.message)
+        }
+
     }
 
     override suspend fun login(request: LoginRequest): AuthResponse {
-        val response = authApi.loginUser(request)
-        saveToken(response.token)
+        val response: HttpResponse = authApi.loginUser(request)
 
-        return response
+        if(response.status.isSuccess()){
+            val authResp = response.body<AuthResponse>()
+            saveToken(authResp.token)
+            return authResp
+        }else{
+            val error = response.body<ErrorDTO>()
+            throw Exception(error.message)
+        }
     }
 
     override suspend fun getUserProfile(): UserDTO {

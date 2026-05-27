@@ -31,6 +31,37 @@ class ProfileViewModel (
 
     init {
         observeEvents()
+        observeLocalDatabase()
+
+    }
+
+    private fun observeLocalDatabase() {
+        viewModelScope.launch {
+            movieRepository.getFavoriteMovies().collect {
+                    fav ->
+                setState {
+                    copy(
+                        favMovies = fav,
+                        favoriteCount = fav.size,
+                        error = null
+                    )
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            movieRepository.getWatchLaterMovies().collect {
+                    movies ->
+                setState {
+                    copy(
+                        watchLaterMovies = movies,
+                        watchlistCount = movies.size,
+                        error = null
+                    )
+                }
+            }
+        }
+
     }
 
     private fun observeEvents() {
@@ -44,6 +75,24 @@ class ProfileViewModel (
                     is ProfileContract.Intent.Logout -> {
                         logout()
                     }
+                    is ProfileContract.Intent.RemoveFavorite -> {
+                        viewModelScope.launch {
+                            try {
+                                movieRepository.toggleFavorite(intent.movieId, false)
+                            } catch (e: Exception) {
+                                setState { copy(error = e) }
+                            }
+                        }
+                    }
+                    is ProfileContract.Intent.RemoveWatchlist -> {
+                        viewModelScope.launch {
+                            try {
+                                movieRepository.toggleWatchlist(intent.movieId, false)
+                            } catch (e: Exception) {
+                                setState { copy(error = e) }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -52,7 +101,9 @@ class ProfileViewModel (
     private fun logout() {
         viewModelScope.launch {
             try {
+                movieRepository.clearFavaAndWatchLater()
                 authRepository.logout()
+
 
                 setState {
                     copy(isLoggedOut = true, error = null)
@@ -81,23 +132,11 @@ class ProfileViewModel (
                    copy(user = profile, error = null)
                }
 
-               launch {
-                   movieRepository.getFavoriteMovies().collect {
-                       fav ->
-                       setState {
-                           copy(favoriteCount = fav.size, error = null)
-                       }
-                   }
-               }
+               movieRepository.syncFavAndWatchLaterLists()
 
-               launch {
-                   movieRepository.getWatchLaterMovies().collect {
-                       movies ->
-                       setState {
-                           copy(watchlistCount = movies.size, error = null)
-                       }
-                   }
-               }
+
+
+
 
                setState { copy(isLoading = false, error = null) }
 

@@ -25,4 +25,7 @@ interface MovieDao {
 
     @Query("SELECT * FROM movies WHERE isWatchlist = 1")
     fun getWatchLaterMovies(): Flow<List<MovieData>>
+    @Query("UPDATE movies SET isFavorite = 0, isWatchlist = 0")
+    suspend fun clearFavAndWatchLater()
+
 }
