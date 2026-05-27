@@ -8,14 +8,15 @@ import de.jensklingenberg.ktorfit.http.Body
 import de.jensklingenberg.ktorfit.http.GET
 import de.jensklingenberg.ktorfit.http.Headers
 import de.jensklingenberg.ktorfit.http.POST
+import io.ktor.client.statement.HttpResponse
 
 interface AuthApi{
     @Headers("Content-Type: application/json")
     @POST("auth/signup")
-    suspend fun signUpUser(@Body request: SignUpRequest) : AuthResponse
+    suspend fun signUpUser(@Body request: SignUpRequest) : HttpResponse
     @Headers("Content-Type: application/json")
     @POST("auth/login")
-    suspend fun loginUser(@Body request: LoginRequest) : AuthResponse
+    suspend fun loginUser(@Body request: LoginRequest) : HttpResponse
 
     @GET("me")
     suspend fun getUserProfile(): UserDTO

@@ -93,7 +93,9 @@ fun MovieCatalogNavigation(
                 onBackClick = {
                     navController.navigateUp()
                 },
-
+                onMovieClick = { id ->
+                    navController.navigateToMoviesDetails(movieId = id)
+                }
             )
 
         }

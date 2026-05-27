@@ -164,4 +164,51 @@ class MovieRepositoryImpl(
             throw e
         }
     }
+
+    override suspend fun syncFavAndWatchLaterLists() {
+        try{
+            val fetchedFavorites = movieApi.getFavoriteMovies()
+            val favMovies = fetchedFavorites.map {
+                movie ->
+                MovieData(
+                    imdbId = movie.imdbId,
+                    title = movie.title,
+                    year = movie.year,
+                    posterPath = movie.posterPath,
+                    imdbRating = movie.imdbRating,
+                    imdbVotes = movie.imdbVotes,
+                    genres = movie.genres,
+                    isFavorite = true,
+                )
+            }
+
+            movieDao.insertAll(favMovies)
+
+            val fetchedWatchLater = movieApi.getFavoriteMovies()
+            val watchLaterMovies = fetchedWatchLater.map {
+                    movie ->
+                MovieData(
+                    imdbId = movie.imdbId,
+                    title = movie.title,
+                    year = movie.year,
+                    posterPath = movie.posterPath,
+                    imdbRating = movie.imdbRating,
+                    imdbVotes = movie.imdbVotes,
+                    genres = movie.genres,
+                    isFavorite = true,
+                )
+            }
+
+            movieDao.insertAll(watchLaterMovies)
+
+
+
+        }catch (e: Exception){
+            e.printStackTrace()
+        }
+    }
+
+    override suspend fun clearFavaAndWatchLater() {
+        movieDao.clearFavAndWatchLater()
+    }
 }
