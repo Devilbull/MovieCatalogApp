@@ -34,7 +34,7 @@ class MovieRepositoryImpl(
         yearTo: Int?
     ): Flow<List<MovieItem>> = flow {
         //Napier.d(tag = "MOJA_APLIKACIJA") {"Šaljem API-ju sort ključ: $sortBy"}
-
+       /*
         val moviesDB = movieDao.getAllMovies().map {
             movieDB ->
             MovieItem(
@@ -47,7 +47,7 @@ class MovieRepositoryImpl(
                 year = movieDB.year
             )
         }
-        emit(value = moviesDB)
+        emit(value = moviesDB)*/
         try{
             val response = movieApi.getAllMovies(
                 query = query,
@@ -81,17 +81,19 @@ class MovieRepositoryImpl(
             emit(value = moviesFromAPI)
 
         }catch (e: Exception){
+            val moviesDB = movieDao.getAllMovies().map {
+                it.toMovieItem()
+            }
+            emit(value = moviesDB)
             e.printStackTrace()
         }
     }.flowOn(Dispatchers.IO)
 
     override suspend fun fetchMovieById(id: String): MovieDetails? {
-        try{
+
             val movieDetails  = movieApi.getMovieById(id)
             return movieDetails
-        }catch (e: Exception){
-           return null
-        }
+
     }
 
     override suspend fun fetchMovieTrailerById(
@@ -184,7 +186,7 @@ class MovieRepositoryImpl(
 
             movieDao.insertAll(favMovies)
 
-            val fetchedWatchLater = movieApi.getFavoriteMovies()
+            val fetchedWatchLater = movieApi.getWatchLaterMovies()
             val watchLaterMovies = fetchedWatchLater.map {
                     movie ->
                 MovieData(
@@ -195,7 +197,7 @@ class MovieRepositoryImpl(
                     imdbRating = movie.imdbRating,
                     imdbVotes = movie.imdbVotes,
                     genres = movie.genres,
-                    isFavorite = true,
+                    isWatchlist = true,
                 )
             }
 
@@ -210,5 +212,37 @@ class MovieRepositoryImpl(
 
     override suspend fun clearFavaAndWatchLater() {
         movieDao.clearFavAndWatchLater()
+    }
+
+    override suspend fun getLocalMovieDetails(id: String): MovieDetails? {
+        val cachedMovie = movieDao.getAllMovies().find {
+            it.imdbId == id
+        }
+        return cachedMovie?.let {
+            MovieDetails(
+                imdbId = it.imdbId,
+                title = it.title,
+                year = it.year,
+                posterPath = it.posterPath,
+                imdbRating = it.imdbRating,
+                imdbVotes = it.imdbVotes,
+                genres = it.genres,
+                backdropPath = "",
+                overview = "Overview is not available offline.",
+                runtime = 0,
+                releaseDate = "",
+                budget = 0,
+                homepage = "",
+                languageCode = "en",
+                originalTitle = it.title,
+                popularity = 0.0,
+                revenue = 0,
+                tagline = "Offline Mode",
+                tmdbId = 0,
+                tmdbRating = 0.0,
+                tmdbVotes = 0
+            )
+        }
+
     }
 }

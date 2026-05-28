@@ -43,7 +43,6 @@ class ProfileViewModel (
                     copy(
                         favMovies = fav,
                         favoriteCount = fav.size,
-                        error = null
                     )
                 }
             }
@@ -56,7 +55,6 @@ class ProfileViewModel (
                     copy(
                         watchLaterMovies = movies,
                         watchlistCount = movies.size,
-                        error = null
                     )
                 }
             }
@@ -101,17 +99,31 @@ class ProfileViewModel (
     private fun logout() {
         viewModelScope.launch {
             try {
-                movieRepository.clearFavaAndWatchLater()
-                authRepository.logout()
-
 
                 setState {
-                    copy(isLoggedOut = true, error = null)
+                    copy(
+                        isLoading = true,
+                    )
+                }
+
+                authRepository.logout()
+
+                movieRepository.clearFavaAndWatchLater()
+
+                setState {
+                    copy(
+                        isLoggedOut = true,
+                        isLoading =  false,
+
+                    )
                 }
 
             }catch (e: Exception){
                 setState  {
-                    copy(isLoading = false, error = e)
+                    copy(
+                        isLoading = false,
+                        error = e,
+                    )
                 }
             }
         }
@@ -119,17 +131,23 @@ class ProfileViewModel (
 
     private fun fetchProfileInfo() {
         viewModelScope.launch {
-
+            //movieRepository.clearFavaAndWatchLater()
 
             setState {
-                copy(isLoading = true)
+                copy(
+                    isLoading = true,
+                    error = null,
+                )
             }
 
             try{
                val profile = authRepository.getUserProfile()
 
                setState {
-                   copy(user = profile, error = null)
+                   copy(
+                       user = profile,
+                       error = null,
+                   )
                }
 
                movieRepository.syncFavAndWatchLaterLists()
@@ -138,12 +156,30 @@ class ProfileViewModel (
 
 
 
-               setState { copy(isLoading = false, error = null) }
+               setState {
+                   copy(
+                       isLoading = false,
+                       error = null,
+                   )
+               }
 
             }catch (e: Exception){
-                setState  {
-                    copy(isLoading = false, error = e)
+                if(e.message?.contains("Unable to resolve host") == true){
+                    setState {
+                        copy(
+                            isLoading = false,
+                            error = null,
+                        )
+                    }
+                }else{
+                    setState  {
+                        copy(
+                            isLoading = false,
+                            error = e,
+                        )
+                    }
                 }
+
             }
 
 

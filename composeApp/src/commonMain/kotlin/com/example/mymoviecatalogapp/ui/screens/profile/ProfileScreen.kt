@@ -68,9 +68,7 @@ fun ProfileScreen(
 ){
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.setEvent(ProfileContract.Intent.LoadProfileInfo)
-    }
+
 
     ProfileScreen(
         state = state,
@@ -146,16 +144,20 @@ private fun ProfileScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            Text(
-                                text = state.user?.name ?: "Joe Doe",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "@${state.user?.username ?: "username"}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color.Gray
-                            )
+                            if(state.user != null){
+
+                                Text(
+                                    text = state.user.name,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text(
+                                    text = "@${state.user.username}",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color.Gray
+                                )
+                            }
                         }
 
                         Row(

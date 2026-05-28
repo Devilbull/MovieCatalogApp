@@ -18,6 +18,5 @@ interface AuthApi{
     @POST("auth/login")
     suspend fun loginUser(@Body request: LoginRequest) : HttpResponse
 
-    @GET("me")
-    suspend fun getUserProfile(): UserDTO
+
 }

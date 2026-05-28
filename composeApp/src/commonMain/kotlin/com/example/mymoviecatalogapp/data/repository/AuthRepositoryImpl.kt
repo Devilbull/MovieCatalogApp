@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.mymoviecatalogapp.data.api.AuthApi
+import com.example.mymoviecatalogapp.data.api.UserApi
 import com.example.mymoviecatalogapp.data.model.userDTO.AuthResponse
 import com.example.mymoviecatalogapp.data.model.userDTO.ErrorDTO
 import com.example.mymoviecatalogapp.data.model.userDTO.LoginRequest
@@ -13,11 +14,13 @@ import com.example.mymoviecatalogapp.data.model.userDTO.UserDTO
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 
 class AuthRepositoryImpl(
     private val authApi: AuthApi,
+    private val userApi: UserApi,
     private val dataStore: DataStore<Preferences>
 ) : AuthRepository {
 
@@ -51,7 +54,7 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun getUserProfile(): UserDTO {
-        return authApi.getUserProfile()
+        return userApi.getUserProfile()
     }
 
     private suspend fun saveToken(token: String) {
@@ -61,10 +64,12 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun logout(){
-        dataStore.edit { it.remove(TOKENS_KEY) }
+        dataStore.edit {
+            it.clear()
+        }
     }
 
     override suspend fun getToken(): String? {
-        return dataStore.data.map { it[TOKENS_KEY] }.firstOrNull()
+        return dataStore.data.first()[TOKENS_KEY]
     }
 }
