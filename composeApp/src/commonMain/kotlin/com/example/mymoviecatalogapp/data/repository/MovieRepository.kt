@@ -39,4 +39,6 @@ interface MovieRepository {
     suspend fun syncFavAndWatchLaterLists()
 
     suspend fun clearFavaAndWatchLater()
+
+    suspend fun getLocalMovieDetails(id: String): MovieDetails?
 }

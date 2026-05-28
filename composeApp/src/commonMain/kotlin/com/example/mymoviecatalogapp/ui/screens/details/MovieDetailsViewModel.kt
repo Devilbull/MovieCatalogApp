@@ -128,6 +128,28 @@ class MovieDetailsViewModel(
             val movieImagesRes =movieImagesDeferred.await()
             val castRes = castDeferred.await()
 
+            launch {
+                movieRepository.getFavoriteMovies().collect { favoriteList ->
+                    val isCurrentlyFav = favoriteList.any {
+                        it.imdbId == argMoviesId
+                    }
+                    setState {
+                        copy(isFavorite = isCurrentlyFav)
+                    }
+                }
+            }
+
+            launch {
+                movieRepository.getWatchLaterMovies().collect { watchLaterList ->
+                    val isCurrentlyWatchlist = watchLaterList.any {
+                        it.imdbId == argMoviesId
+                    }
+                    setState {
+                        copy(isForWatchLater = isCurrentlyWatchlist)
+                    }
+                }
+            }
+
             if(detailsRes.isSuccess){
                 val movieDetails = detailsRes.getOrNull()
 
@@ -153,27 +175,7 @@ class MovieDetailsViewModel(
                     Napier.w(tag = "API_DEBUG") { "Nije pronađen nijedan adekvatan video za prikaz." }
                 }*/
 
-                launch {
-                    movieRepository.getFavoriteMovies().collect { favoriteList ->
-                        val isCurrentlyFav = favoriteList.any {
-                            it.imdbId == argMoviesId
-                        }
-                        setState {
-                            copy(isFavorite = isCurrentlyFav)
-                        }
-                    }
-                }
 
-                launch {
-                    movieRepository.getWatchLaterMovies().collect { watchLaterList ->
-                        val isCurrentlyWatchlist = watchLaterList.any {
-                            it.imdbId == argMoviesId
-                        }
-                        setState {
-                            copy(isForWatchLater = isCurrentlyWatchlist)
-                        }
-                    }
-                }
 
 
                 setState {
@@ -188,16 +190,35 @@ class MovieDetailsViewModel(
                 }
 
             }else{
-                val errorThrowable = detailsRes.exceptionOrNull()
-                val userFriendlyMessage = errorThrowable?.toUserMessage() ?: "Loading error"
 
-                Napier.e(tag = "API_DEBUG", throwable = errorThrowable) { "Loading Error" }
-                setState {
-                    copy(
-                        isLoading = false,
-                        error = Exception(userFriendlyMessage)
-                    )
+                val cachedMovie = movieRepository.getLocalMovieDetails(argMoviesId)
+
+                if(cachedMovie != null){
+                    setState {
+                        copy(
+                            data = cachedMovie,
+                            trailer = null,
+                            movieImages = null,
+                            cast = emptyList(),
+                            isLoading = false,
+                            error = null
+                        )
+                    }
+                }else{
+                    val errorThrowable = detailsRes.exceptionOrNull()
+                    val userFriendlyMessage = errorThrowable?.toUserMessage() ?: "Loading error"
+
+                    Napier.e(tag = "API_DEBUG", throwable = errorThrowable) { "Loading Error" }
+                    setState {
+                        copy(
+                            isLoading = false,
+                            error = Exception(userFriendlyMessage)
+                        )
+                    }
                 }
+
+
+
             }
 
 

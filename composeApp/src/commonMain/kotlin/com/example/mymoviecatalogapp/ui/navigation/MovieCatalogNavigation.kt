@@ -73,13 +73,14 @@ fun MovieCatalogNavigation(
             route = "profile"
         ){
             val viewModel = koinViewModel<ProfileViewModel>()
+            val state = viewModel.state.collectAsState().value
 
             LaunchedEffect(Unit) {
                 viewModel.setEvent(ProfileContract.Intent.LoadProfileInfo)
             }
 
-            LaunchedEffect(viewModel.state.collectAsState().value.isLoggedOut) {
-                if (viewModel.state.value.isLoggedOut) {
+            LaunchedEffect(state.isLoggedOut) {
+                if (state.isLoggedOut) {
                     navController.navigate("start") {
                         popUpTo("movieCatalog") {
                             inclusive = true
