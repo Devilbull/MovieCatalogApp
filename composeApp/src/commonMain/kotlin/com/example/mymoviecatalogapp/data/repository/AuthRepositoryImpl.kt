@@ -24,6 +24,8 @@ class AuthRepositoryImpl(
     private val dataStore: DataStore<Preferences>
 ) : AuthRepository {
 
+    private val FULL_NAME_KEY = stringPreferencesKey("user_full_name")
+    private val USERNAME_KEY = stringPreferencesKey("user_username")
     private val TOKENS_KEY = stringPreferencesKey("auth_token")
 
 
@@ -32,6 +34,7 @@ class AuthRepositoryImpl(
         if(response.status.isSuccess()){
             val authResp = response.body<AuthResponse>()
             saveToken(authResp.token)
+            saveLocalUser(request.name,request.username)
             return authResp
         }else{
             val error = response.body<ErrorDTO>()
@@ -46,6 +49,14 @@ class AuthRepositoryImpl(
         if(response.status.isSuccess()){
             val authResp = response.body<AuthResponse>()
             saveToken(authResp.token)
+
+            try {
+                val profile = userApi.getUserProfile()
+                saveLocalUser(profile.name, profile.username)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
             return authResp
         }else{
             val error = response.body<ErrorDTO>()
@@ -54,7 +65,22 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun getUserProfile(): UserDTO {
-        return userApi.getUserProfile()
+        return try{
+            val profile = userApi.getUserProfile()
+            saveLocalUser(profile.name, profile.username)
+            profile
+        }catch(e: Exception){
+            val pref = dataStore.data.first()
+            val savedName = pref[FULL_NAME_KEY]
+            val savedUsername = pref[USERNAME_KEY]
+
+            if (savedName != null && savedUsername != null) {
+                UserDTO(id = 0, name = savedName, username = savedUsername)
+            } else {
+                throw e
+            }
+        }
+
     }
 
     private suspend fun saveToken(token: String) {
@@ -66,6 +92,13 @@ class AuthRepositoryImpl(
     override suspend fun logout(){
         dataStore.edit {
             it.clear()
+        }
+    }
+
+    private suspend fun saveLocalUser(name: String, username: String) {
+        dataStore.edit { preferences ->
+            preferences[FULL_NAME_KEY] = name
+            preferences[USERNAME_KEY] = username
         }
     }
 

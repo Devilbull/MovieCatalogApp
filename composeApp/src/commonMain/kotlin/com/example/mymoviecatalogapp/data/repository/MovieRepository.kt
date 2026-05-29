@@ -7,7 +7,6 @@ import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
-import com.example.mymoviecatalogapp.data.model.PaginatedResponse
 import kotlinx.coroutines.flow.Flow
 
 interface MovieRepository {
@@ -21,7 +20,7 @@ interface MovieRepository {
                                yearTo: Int? = null
     ): Flow<List<MovieItem>>
     suspend fun fetchMovieById(id: String): MovieDetails?
-
+    suspend fun backgroundFetchingRestOfMovies()
     suspend fun fetchMovieTrailerById(id: String, type : String? = null): List<MovieTrailerItem>
 
     suspend fun fetchMovieCastById(id: String, page: Int = 1): List<MovieCast>
@@ -41,4 +40,14 @@ interface MovieRepository {
     suspend fun clearFavaAndWatchLater()
 
     suspend fun getLocalMovieDetails(id: String): MovieDetails?
+
+    suspend fun getMoviesOfflineFiltered(
+        query: String?,
+        genreId: Int?,
+        yearFrom: Int?,
+        yearTo: Int?,
+        minRating: Float?,
+        sortBy: String,
+        sortOrder: String,
+    ): Flow<List<MovieData>>
 }

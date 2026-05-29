@@ -18,7 +18,7 @@ interface MovieApi {
     suspend fun getAllMovies(
         @Query("query") query: String? = null,
         @Query("page") page: Int = 1,
-        @Query("page_size") pageSize: Int = 30,
+        @Query("page_size") pageSize: Int = 100,
         @Query("sort_by") sortBy: String? = null,
         @Query("sort_order") sortOrder: String? = null,
         @Query("genre_id") genreId: Int? = null,
