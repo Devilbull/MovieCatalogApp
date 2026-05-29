@@ -10,6 +10,7 @@ import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieImagesResponse
 import com.example.mymoviecatalogapp.data.model.MovieItem
 import com.example.mymoviecatalogapp.data.model.MovieTrailerItem
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +33,7 @@ class MovieRepositoryImpl(
         minRating: Float?,
         yearFrom: Int?,
         yearTo: Int?
-    ): Flow<List<MovieItem>> = flow {
+    ): Flow<List<MovieItem>>{
         //Napier.d(tag = "MOJA_APLIKACIJA") {"Šaljem API-ju sort ključ: $sortBy"}
        /*
         val moviesDB = movieDao.getAllMovies().map {
@@ -48,46 +49,123 @@ class MovieRepositoryImpl(
             )
         }
         emit(value = moviesDB)*/
-        try{
-            val response = movieApi.getAllMovies(
-                query = query,
-                page = page,
-                sortBy = sortBy,
-                sortOrder = sortOrder,
-                genreId = genreId,
-                minRating = minRating,
-                yearFrom = yearFrom,
-                yearTo = yearTo
-            )
+        /*try{
 
-            val moviesFromAPI = response.items
+            val localMoviesSize = movieDao.getAllMovies().size
 
-            val moviesToDB = moviesFromAPI.map {
-                    movie ->
-                MovieData(
-                    imdbId = movie.imdbId,
-                    title = movie.title,
-                    year = movie.year,
-                    posterPath = movie.posterPath,
-                    imdbRating = movie.imdbRating,
-                    imdbVotes = movie.imdbVotes,
-                    genres = movie.genres
-                )
-            }
+           if(localMoviesSize == 0){
+               val response = movieApi.getAllMovies(
+                   query = query,
+                   page = page,
+                   pageSize = 20,
+                   sortBy = sortBy,
+                   sortOrder = sortOrder,
+                   genreId = genreId,
+                   minRating = minRating,
+                   yearFrom = yearFrom,
+                   yearTo = yearTo
+               )
+
+               val moviesFromAPI = response.items
+
+               val moviesToDB = moviesFromAPI.map {
+                       movie ->
+                   MovieData(
+                       imdbId = movie.imdbId,
+                       title = movie.title,
+                       year = movie.year,
+                       posterPath = movie.posterPath,
+                       imdbRating = movie.imdbRating,
+                       imdbVotes = movie.imdbVotes,
+                       genres = movie.genres
+                   )
+               }
 
 
-            movieDao.insertAll(moviesToDB)
+               movieDao.insertAll(moviesToDB)
+           }
 
-            emit(value = moviesFromAPI)
+
 
         }catch (e: Exception){
-            val moviesDB = movieDao.getAllMovies().map {
-                it.toMovieItem()
+
+            e.printStackTrace()
+        }*/
+
+        return movieDao.getMoviesFiltered(
+            query = query,
+            genreId = genreId,
+            yearFrom = yearFrom ?: 1920,
+            yearTo = yearTo ?: 2026,
+            minRating = minRating,
+            sortBy = sortBy ?: "imdb_rating",
+            sortOrder = sortOrder ?: "desc"
+        ).map { cachedMovies ->
+            cachedMovies.map { it.toMovieItem() }
+        }
+    }
+
+    override suspend fun backgroundFetchingRestOfMovies(){
+        try{
+
+            val currentLocalCount = movieDao.getAllMovies().size
+            if (currentLocalCount > 350) {
+                Napier.d(tag = "MOJA_APLIKACIJA") {"Velicina: $currentLocalCount"}
+                return
             }
-            emit(value = moviesDB)
+
+
+            var currPage = 1
+            var hasMore = true
+            val maxPageSize = 100
+
+            if (currentLocalCount > 0) {
+                currPage = (currentLocalCount / maxPageSize) + 1
+            }
+
+
+            while(hasMore) {
+                val response = movieApi.getAllMovies(
+                    page = currPage,
+                )
+
+                val moviesFromAPI = response.items
+                if (moviesFromAPI.isNotEmpty()) {
+                    val moviesToDB = moviesFromAPI.map { movie ->
+                        MovieData(
+                            imdbId = movie.imdbId,
+                            title = movie.title,
+                            year = movie.year,
+                            posterPath = movie.posterPath,
+                            imdbRating = movie.imdbRating,
+                            imdbVotes = movie.imdbVotes,
+                            genres = movie.genres
+                        )
+                    }
+
+
+                    movieDao.insertAll(moviesToDB)
+
+                    kotlinx.coroutines.delay(300)
+
+                    if (moviesFromAPI.size < maxPageSize) {
+                        hasMore = false
+                    } else {
+                        currPage++
+                    }
+
+
+                } else {
+                    hasMore = false
+                }
+            }
+
+
+        }catch (e: Exception){
             e.printStackTrace()
         }
-    }.flowOn(Dispatchers.IO)
+    }
+
 
     override suspend fun fetchMovieById(id: String): MovieDetails? {
 
@@ -244,5 +322,25 @@ class MovieRepositoryImpl(
             )
         }
 
+    }
+
+    override suspend fun getMoviesOfflineFiltered(
+        query: String?,
+        genreId: Int?,
+        yearFrom: Int?,
+        yearTo: Int?,
+        minRating: Float?,
+        sortBy: String,
+        sortOrder: String
+    ): Flow<List<MovieData>> {
+      return  movieDao.getMoviesFiltered(
+            query = query,
+            genreId = genreId,
+            yearFrom = yearFrom,
+            yearTo = yearTo,
+            minRating = minRating,
+            sortBy = sortBy,
+            sortOrder = sortOrder,
+        )
     }
 }

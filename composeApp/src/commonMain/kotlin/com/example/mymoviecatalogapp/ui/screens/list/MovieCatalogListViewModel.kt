@@ -2,13 +2,14 @@ package com.example.mymoviecatalogapp.ui.screens.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mymoviecatalogapp.data.db.toMovieItem
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MovieCatalogListViewModel(
@@ -32,7 +33,10 @@ class MovieCatalogListViewModel(
         observeEvents()
         setEvent(MovieCatalogListContract.Intent.LoadMovies)
         setEvent(MovieCatalogListContract.Intent.LoadGenres)
-
+        viewModelScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(1000)
+            movieRepository.backgroundFetchingRestOfMovies()
+        }
     }
 
 
@@ -123,10 +127,14 @@ class MovieCatalogListViewModel(
             val current = _state.value
             
             setState  {
-                copy(isLoading = true)
+                copy(
+                    isLoading = true,
+                    error = null,
+
+                )
             }
 
-            try{
+
                 val (sortBy, sortOrder) = when (current.sort) {
                     "Rating" -> "imdb_rating" to "desc"
                     "Popularity" -> "imdb_votes" to "desc"
@@ -151,20 +159,14 @@ class MovieCatalogListViewModel(
                                 movies= listofMovies,
                                 totalResults = listofMovies.size ,
                                 isLoading = false,
-                                error = null)
+                                error = null,
+                                )
                     }
 
                 }
 
 
-            }catch (e: Exception){
-                if (e !is kotlinx.coroutines.CancellationException){
-                    setState  {
-                        copy(isLoading = false, error = e)
-                    }
-                }
 
-            }
         }
     }
 

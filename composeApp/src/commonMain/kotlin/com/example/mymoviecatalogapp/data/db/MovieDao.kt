@@ -28,4 +28,25 @@ interface MovieDao {
     @Query("UPDATE movies SET isFavorite = 0, isWatchlist = 0")
     suspend fun clearFavAndWatchLater()
 
+    @Query("""
+    SELECT * FROM movies 
+    WHERE (:query IS NULL OR title LIKE '%' || :query || '%')
+      AND (:genreId IS NULL OR genres LIKE '%"id":' || :genreId || '%')
+      AND (year BETWEEN :yearFrom AND :yearTo)
+      AND (:minRating IS NULL OR imdbRating >= :minRating)
+    ORDER BY 
+      CASE WHEN :sortBy = 'imdb_rating' AND :sortOrder = 'desc' THEN imdbRating END DESC,
+      CASE WHEN :sortBy = 'year' AND :sortOrder = 'desc' THEN year END DESC,
+      CASE WHEN :sortBy = 'title' AND :sortOrder = 'asc' THEN title END ASC
+""")
+    fun getMoviesFiltered(
+        query: String?,
+        genreId: Int?,
+        yearFrom: Int?,
+        yearTo: Int?,
+        minRating: Float?,
+        sortBy: String,
+        sortOrder: String
+    ): Flow<List<MovieData>>
+
 }
