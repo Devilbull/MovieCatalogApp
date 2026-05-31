@@ -78,6 +78,7 @@ fun MovieCatalogListScreen(
     viewModel: MovieCatalogListViewModel,
     onMovieClick: (movieId: String) -> Unit,
     onProfileClick: () -> Unit,
+    onQuizClick: () -> Unit,
 ){
     val state by viewModel.state.collectAsState()
 
@@ -87,7 +88,8 @@ fun MovieCatalogListScreen(
             intent -> viewModel.setEvent(intent)
         },
         onMovieClick = onMovieClick,
-        onProfileClick = onProfileClick
+        onProfileClick = onProfileClick,
+        onQuizClick = onQuizClick,
         )
 
 
@@ -101,6 +103,7 @@ private fun MovieCatalogListScreen(
     onIntent: (MovieCatalogListContract.Intent) -> Unit,
     onMovieClick: ((movieId : String) -> Unit)? = null,
     onProfileClick: () -> Unit,
+    onQuizClick: () -> Unit,
 ){
     var isFilterMode by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
@@ -121,6 +124,19 @@ private fun MovieCatalogListScreen(
                 actions = {
                     if(!isFilterMode){
                         Row(verticalAlignment = Alignment.CenterVertically) {
+
+                            Button(
+                                onClick = onQuizClick,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.padding(end = 4.dp)
+                            ) {
+                                Text("Quiz")
+                            }
+
                             AppBarIcon(
                                 icon = Icons.Default.Person,
                                 onClick = onProfileClick

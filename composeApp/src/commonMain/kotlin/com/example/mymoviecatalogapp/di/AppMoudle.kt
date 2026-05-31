@@ -13,10 +13,13 @@ import com.example.mymoviecatalogapp.data.repository.AuthRepository
 import com.example.mymoviecatalogapp.data.repository.AuthRepositoryImpl
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
 import com.example.mymoviecatalogapp.data.repository.MovieRepositoryImpl
+import com.example.mymoviecatalogapp.data.repository.QuizRepository
+import com.example.mymoviecatalogapp.data.repository.QuizRepositoryImpl
 import com.example.mymoviecatalogapp.ui.screens.details.MovieDetailsViewModel
 import com.example.mymoviecatalogapp.ui.screens.list.MovieCatalogListViewModel
 import com.example.mymoviecatalogapp.ui.screens.login.LoginViewModel
 import com.example.mymoviecatalogapp.ui.screens.profile.ProfileViewModel
+import com.example.mymoviecatalogapp.ui.screens.quiz.QuizViewModel
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
@@ -46,6 +49,9 @@ val appModule = module {
 
     single {
         get<AppDatabase>().movieDao()
+    }
+    single {
+        get<AppDatabase>().quizScoreDao()
     }
     single<DataStore<Preferences>> {
 
@@ -146,6 +152,11 @@ val appModule = module {
                 movieApi = get(),
                 movieDao = get())
     }
+    single<QuizRepository> {
+        QuizRepositoryImpl(
+            quizScoreDao = get(),
+        )
+    }
 
     // 4. ViewModeli
     viewModelOf(::MovieCatalogListViewModel)
@@ -153,4 +164,6 @@ val appModule = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::SignUpViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::QuizViewModel)
+
 }
