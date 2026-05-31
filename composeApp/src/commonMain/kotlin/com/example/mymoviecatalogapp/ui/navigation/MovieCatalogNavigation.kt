@@ -20,6 +20,8 @@ import com.example.mymoviecatalogapp.ui.screens.login.LoginViewModel
 import com.example.mymoviecatalogapp.ui.screens.profile.ProfileContract
 import com.example.mymoviecatalogapp.ui.screens.profile.ProfileScreen
 import com.example.mymoviecatalogapp.ui.screens.profile.ProfileViewModel
+import com.example.mymoviecatalogapp.ui.screens.quiz.QuizScreen
+import com.example.mymoviecatalogapp.ui.screens.quiz.QuizViewModel
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpScreen
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import com.example.mymoviecatalogapp.ui.screens.start.StartingPageScreen
@@ -122,6 +124,21 @@ fun MovieCatalogNavigation(
         }
 
         composable(
+            route = "quiz"
+        ){
+            val viewModel = koinViewModel<QuizViewModel>()
+            QuizScreen(
+                viewModel = viewModel,
+                onBackClick = {
+                    navController.navigateUp()
+                },
+
+            )
+
+        }
+
+
+        composable(
             route = "movieCatalog"
         ) {
             val viewModel = koinViewModel<MovieCatalogListViewModel>()
@@ -134,6 +151,9 @@ fun MovieCatalogNavigation(
                 },
                 onProfileClick = {
                   navController.navigate("profile")
+                },
+                onQuizClick = {
+                    navController.navigate("quiz")
                 },
             )
         }

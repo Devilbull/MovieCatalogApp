@@ -50,4 +50,6 @@ interface MovieRepository {
         sortBy: String,
         sortOrder: String,
     ): Flow<List<MovieData>>
+
+    suspend fun getAllQuizMovies(): List<MovieItem>
 }

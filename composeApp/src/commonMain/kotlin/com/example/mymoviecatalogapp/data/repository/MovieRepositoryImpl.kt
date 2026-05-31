@@ -343,4 +343,10 @@ class MovieRepositoryImpl(
             sortOrder = sortOrder,
         )
     }
+
+    override suspend fun getAllQuizMovies(): List<MovieItem> {
+        return movieDao.getAllMovies().map {
+            it.toMovieItem()
+        }
+    }
 }
