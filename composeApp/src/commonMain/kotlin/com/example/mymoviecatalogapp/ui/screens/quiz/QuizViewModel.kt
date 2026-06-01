@@ -84,6 +84,10 @@ class QuizViewModel(
 
     private fun selectAnswer(answer: String) {
         val current = state.value
+
+        if (current.selectedAnswer != null)
+            return
+
         val currQuestion = question.getOrNull(current.questionPlace) ?: return
 
         val isCorrect = currQuestion.correctAns == answer
@@ -91,22 +95,35 @@ class QuizViewModel(
         val correctCount = if(isCorrect) current.correctAns +1 else current.correctAns
         val nextQuestion = current.questionPlace +1
 
-        if(nextQuestion < question.size){
-            setState{
-                copy(
-                    questionPlace = nextQuestion,
-                    correctAns = correctCount,
-                )
-            }
-        }else{
-            timer?.cancel()
-            setState{
-                copy(
-                    correctAns = correctCount,
-                )
-            }
-            finishQuiz()
+        setState {
+            copy(selectedAnswer = answer)
         }
+
+        viewModelScope.launch {
+            delay(750)
+
+            if(nextQuestion < question.size){
+                setState{
+                    copy(
+                        questionPlace = nextQuestion,
+                        correctAns = correctCount,
+                        currentQuestion = question.getOrNull(index = nextQuestion),
+                        selectedAnswer = null,
+                    )
+                }
+            }else{
+                timer?.cancel()
+                setState{
+                    copy(
+                        correctAns = correctCount,
+                        selectedAnswer = null,
+                    )
+                }
+                finishQuiz(finalCorrectCount = correctCount)
+            }
+
+        }
+
 
 
 
@@ -136,6 +153,7 @@ class QuizViewModel(
                     duration = 60,
                     score = 0.0,
                     error = null,
+                    currentQuestion = question.getOrNull(0),
                 )
             }
 
@@ -143,11 +161,11 @@ class QuizViewModel(
         }
     }
 
-    private fun finishQuiz() {
+    private fun finishQuiz(finalCorrectCount: Int) {
         val current = state.value
 
         val finalScore = getFinalScore(
-            correctAns = current.correctAns,
+            correctAns = finalCorrectCount,
             timeLeft = current.duration,
         )
 
@@ -162,7 +180,7 @@ class QuizViewModel(
             try{
                 val quizScore = QuizScore(
                     score = finalScore,
-                    correctAnswers = current.correctAns,
+                    correctAnswers = finalCorrectCount,
                 )
 
                 quizRepository.saveQuizScore(quizScore)
@@ -190,7 +208,8 @@ class QuizViewModel(
     private fun startTimer() {
         timer?.cancel()
         timer = viewModelScope.launch {
-            while (state.value.duration > 0){
+            val current = state.value
+            while (current.duration > 0){
                 delay(1000)
                 setState {
                     copy(
@@ -199,7 +218,7 @@ class QuizViewModel(
                 }
             }
 
-            finishQuiz()
+            finishQuiz(current.correctAns)
         }
     }
 
@@ -308,11 +327,11 @@ class QuizViewModel(
 
             val wrongActors = mutableSetOf<String>()
 
-            val potentialWrongMovies = movies.filter {
+            val wrongMovies = movies.filter {
                 it.imdbId != movie.imdbId
             }.shuffled()
 
-            for (wrongMovie in potentialWrongMovies) {
+            for (wrongMovie in wrongMovies) {
                 val extraCast = runCatching {
                     movieRepository.fetchMovieCastById(wrongMovie.imdbId, 1)
                 }.getOrNull()
@@ -346,4 +365,6 @@ class QuizViewModel(
         super.onCleared()
         timer?.cancel()
     }
+
+
 }
