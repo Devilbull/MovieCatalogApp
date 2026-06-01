@@ -1,5 +1,6 @@
 package com.example.mymoviecatalogapp.ui.screens.quiz
 
+import com.example.mymoviecatalogapp.data.model.quiz.Question
 import com.example.mymoviecatalogapp.data.model.quiz.QuizPart
 
 interface QuizContract {
@@ -13,8 +14,10 @@ interface QuizContract {
         val duration: Int = 60,
         val questionPlace: Int = 0, // [0,9]
         val exit: Boolean =false,
+        val currentQuestion: Question? = null,
+        val selectedAnswer: String? = null,
 
-    )
+        )
 
     sealed interface Intent {
         object StartQuiz : Intent
