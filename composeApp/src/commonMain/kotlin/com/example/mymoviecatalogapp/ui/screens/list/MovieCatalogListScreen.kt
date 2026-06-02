@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -72,6 +73,7 @@ import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
 import com.example.mymoviecatalogapp.ui.screens.details.formatLargeNumber
 import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
+import androidx.compose.foundation.lazy.itemsIndexed
 
 @Composable
 fun MovieCatalogListScreen(
@@ -405,11 +407,8 @@ private fun MovieCatalogContent(
             },
             state = state
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(state = scrollState)
-        ) {
+
+
             if(state.isLoading){
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -435,29 +434,37 @@ private fun MovieCatalogContent(
                     Text(text = "No movies yet.")
                 }
             }else{
-                state.movies.forEachIndexed { index, movieItem ->
-                    val backgroundColor = if (index % 2 == 0){
-                        Color.Transparent
-                    }else{
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    itemsIndexed(
+                        items = state.movies,
+                        key = { _, movieItem -> movieItem.imdbId }
+                    ) { index, movieItem ->
+                        val backgroundColor = if (index % 2 == 0) {
+                            Color.Transparent
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                        }
+                        Surface(
+                            color = backgroundColor,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            MoviesListItem(
+                                movieItem = movieItem,
+                                onClick = {
+                                    onMovieClick?.invoke(movieItem.imdbId)
+                                },
+                            )
+                        }
                     }
-                    Surface(
-                        color = backgroundColor,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        MoviesListItem(
-                            movieItem = movieItem,
-                            onClick = {
-                                onMovieClick?.invoke(movieItem.imdbId)
-                            },
-                        )
-                    }
-
                 }
+
+
             }
 
 
-        }
+
     }
 
 }

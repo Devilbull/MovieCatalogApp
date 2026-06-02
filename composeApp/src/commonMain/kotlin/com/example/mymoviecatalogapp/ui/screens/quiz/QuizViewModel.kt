@@ -208,8 +208,8 @@ class QuizViewModel(
     private fun startTimer() {
         timer?.cancel()
         timer = viewModelScope.launch {
-            val current = state.value
-            while (current.duration > 0){
+
+            while (state.value.duration > 0){
                 delay(1000)
                 setState {
                     copy(
@@ -218,7 +218,7 @@ class QuizViewModel(
                 }
             }
 
-            finishQuiz(current.correctAns)
+            finishQuiz(state.value.correctAns)
         }
     }
 
