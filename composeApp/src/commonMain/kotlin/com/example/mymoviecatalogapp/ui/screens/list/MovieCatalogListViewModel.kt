@@ -9,6 +9,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 
@@ -152,12 +153,13 @@ class MovieCatalogListViewModel(
                     minRating = current.minRating,
                     yearFrom = current.yearFrom,
                     yearTo = current.yearTo
-                ).collect {
-                    listofMovies ->
+                )  .conflate()
+                   .collect {
+                    listOfMovies ->
                         setState  {
                             copy(
-                                movies= listofMovies,
-                                totalResults = listofMovies.size ,
+                                movies= listOfMovies,
+                                totalResults = listOfMovies.size ,
                                 isLoading = false,
                                 error = null,
                                 )

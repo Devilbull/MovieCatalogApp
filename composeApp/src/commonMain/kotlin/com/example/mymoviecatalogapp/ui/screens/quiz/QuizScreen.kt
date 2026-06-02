@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,12 +21,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,13 +49,12 @@ import coil3.compose.AsyncImage
 import com.example.mymoviecatalogapp.data.model.quiz.QuestionType
 import com.example.mymoviecatalogapp.data.model.quiz.QuizPart
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
-import com.example.mymoviecatalogapp.ui.screens.login.LoginContract
 
 
 @Composable
 fun QuizScreen(
     viewModel: QuizViewModel,
-    onBackClick: () -> Unit,
+    navigateBack: () -> Unit,
 ){
     val state by viewModel.state.collectAsState()
 
@@ -58,7 +63,13 @@ fun QuizScreen(
         onIntent = {
                 intent -> viewModel.setEvent(intent)
         },
-        onBackClick = onBackClick,
+        onBackClick = {
+            if(state.currPart == QuizPart.Playing){
+                viewModel.setEvent(QuizContract.Intent.RequestExit)
+            }else{
+                navigateBack()
+            }
+        },
     )
 }
 
@@ -78,6 +89,10 @@ private fun QuizScreen(
             onBackClick()
         }
     }*/
+
+    SystemBackHandler(enabled = state.currPart == QuizPart.Playing) {
+        onIntent(QuizContract.Intent.RequestExit)
+    }
 
     Scaffold(
         topBar = {
@@ -136,6 +151,21 @@ private fun QuizScreen(
                         }
                     }
 
+                    if(state.exit){
+                        AlertDialogExample(
+                            onDismissRequest = {
+                                onIntent(QuizContract.Intent.CloseExitDialog)
+                            },
+                            onConfirmation = {
+                                onIntent(QuizContract.Intent.LeaveQuiz)
+                                onIntent(QuizContract.Intent.CloseExitDialog)
+                            },
+                            dialogTitle = "Abandon quiz?",
+                            dialogText = "Your progress will be lost.",
+                            icon = Icons.Default.Warning,
+                        )
+                    }
+
 
                 }
 
@@ -164,7 +194,36 @@ fun QuizFinishedScreen(
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(20.dp))
-
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.85f)
+                .background(Color(0xFF9C27B0).copy(alpha = 0.05f), RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Correct Answers:", color = Color.DarkGray)
+                Text(text = "${state.correctAns}/10", fontWeight = FontWeight.Bold, color = Color(0xFF9C27B0))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Incorrect Answers:", color = Color.DarkGray)
+                Text(text = "${10 - state.correctAns}/10", fontWeight = FontWeight.Bold, color = Color(0xFFF44336))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Time Left:", color = Color.DarkGray)
+                Text(text = "${state.duration}s", fontWeight = FontWeight.Bold, color = Color(0xFF4CAF50))
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
         Button(
             onClick = {
                 onIntent(QuizContract.Intent.StartQuiz)
@@ -333,3 +392,44 @@ fun QuizIntroScreen(
     }
 }
 
+@Composable
+fun AlertDialogExample(
+    onDismissRequest: () -> Unit,
+    onConfirmation: () -> Unit,
+    dialogTitle: String,
+    dialogText: String,
+    icon: ImageVector,
+) {
+    AlertDialog(
+        icon = {
+            Icon(icon, contentDescription = "Example Icon")
+        },
+        title = {
+            Text(text = dialogTitle)
+        },
+        text = {
+            Text(text = dialogText)
+        },
+        onDismissRequest = {
+            onDismissRequest()
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirmation()
+                }
+            ) {
+                Text("Leave quiz")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    onDismissRequest()
+                }
+            ) {
+                Text("Stay")
+            }
+        }
+    )
+}

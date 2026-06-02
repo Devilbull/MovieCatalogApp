@@ -102,7 +102,7 @@ class MovieRepositoryImpl(
             sortOrder = sortOrder ?: "desc"
         ).map { cachedMovies ->
             cachedMovies.map { it.toMovieItem() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override suspend fun backgroundFetchingRestOfMovies(){

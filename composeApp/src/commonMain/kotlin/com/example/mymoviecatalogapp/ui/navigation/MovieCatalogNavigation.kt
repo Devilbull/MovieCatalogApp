@@ -129,7 +129,7 @@ fun MovieCatalogNavigation(
             val viewModel = koinViewModel<QuizViewModel>()
             QuizScreen(
                 viewModel = viewModel,
-                onBackClick = {
+                navigateBack = {
                     navController.navigateUp()
                 },
 
