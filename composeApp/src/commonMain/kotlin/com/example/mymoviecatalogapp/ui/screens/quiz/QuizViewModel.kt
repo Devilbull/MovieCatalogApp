@@ -102,7 +102,7 @@ class QuizViewModel(
         viewModelScope.launch {
             delay(750)
 
-            if(nextQuestion < question.size){
+            if(nextQuestion < question.size && question.getOrNull(nextQuestion) != null){
                 setState{
                     copy(
                         questionPlace = nextQuestion,
@@ -131,6 +131,21 @@ class QuizViewModel(
 
     private fun startQuiz() {
         viewModelScope.launch {
+            val hasInternet = runCatching {
+                movieRepository.fetchMovieCastById("check",1)
+            }.isSuccess
+
+            if(!hasInternet){
+                setState {
+                    copy(
+                        error = "Quiz requires an active internet connection to load images and cast data.",
+
+                    )
+                }
+                return@launch
+            }
+
+
 
             val movies = movieRepository.getAllQuizMovies()
 
@@ -200,7 +215,7 @@ class QuizViewModel(
         val pvt = timeLeft.toDouble()
         val mvt = 60.0
 
-        val ubp = min(bto * (9+(pvt/mvt)),100.0)
+        val ubp = min(bto * (9.0+(pvt/mvt)),100.0)
 
         return round(ubp * 100.0) / 100.0
     }
@@ -232,12 +247,13 @@ class QuizViewModel(
         ).shuffled()
 
         val questions = mutableListOf<Question>()
-        var ptr = 0
+
 
 
 
         for(type in types){
             var generate = false
+            var ptr = 0
 
             while(!generate && ptr < movies.size ){
 
@@ -249,8 +265,11 @@ class QuizViewModel(
                     QuestionType.GuessMovieActor -> guessMovieByActorQuestion(movie, movies)
                 }
                 if (question != null) {
-                    questions.add(question)
-                    generate = true
+                    if(!questions.any{ it.movieTitle == question.movieTitle}){
+                        questions.add(question)
+                        generate = true
+                    }
+
                 }
             }
 

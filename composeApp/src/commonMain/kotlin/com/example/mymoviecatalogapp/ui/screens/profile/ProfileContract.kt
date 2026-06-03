@@ -1,6 +1,7 @@
 package com.example.mymoviecatalogapp.ui.screens.profile
 
 import com.example.mymoviecatalogapp.data.model.MovieItem
+import com.example.mymoviecatalogapp.data.model.quiz.QuizScore
 import com.example.mymoviecatalogapp.data.model.userDTO.UserDTO
 
 interface ProfileContract {
@@ -12,7 +13,10 @@ interface ProfileContract {
         val watchlistCount: Int = 0,
         val isLoading: Boolean = false,
         val error: Throwable? = null,
-        val isLoggedOut: Boolean = false
+        val isLoggedOut: Boolean = false,
+        val highScore: Double = 0.0,
+        val quizPlayed: Int = 0,
+        val quizHistory: List<QuizScore> = emptyList(),
     )
 
     sealed interface Intent {

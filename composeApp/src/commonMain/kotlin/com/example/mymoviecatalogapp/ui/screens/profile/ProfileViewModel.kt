@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mymoviecatalogapp.data.repository.AuthRepository
 import com.example.mymoviecatalogapp.data.repository.MovieRepository
+import com.example.mymoviecatalogapp.data.repository.QuizRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
 class ProfileViewModel (
     private val authRepository: AuthRepository,
     private val movieRepository: MovieRepository,
-
+    private val quizRepository: QuizRepository,
 ): ViewModel(){
     private val _state = MutableStateFlow(value = ProfileContract.UiState())
 
@@ -59,6 +60,29 @@ class ProfileViewModel (
                 }
             }
         }
+
+        viewModelScope.launch {
+            quizRepository.getQuizHighScore().collect {
+                score ->
+                setState {
+                    copy(
+                        highScore = score ?: 0.0
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            quizRepository.getAllQuizScores().collect {
+                    quizzes ->
+                setState {
+                    copy(
+                        quizPlayed = quizzes.size,
+                        quizHistory = quizzes,
+                    )
+                }
+            }
+        }
+
 
     }
 
@@ -142,6 +166,7 @@ class ProfileViewModel (
 
             try{
                val profile = authRepository.getUserProfile()
+
 
                setState {
                    copy(

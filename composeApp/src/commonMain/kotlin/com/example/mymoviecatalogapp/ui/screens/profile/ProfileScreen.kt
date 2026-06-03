@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.HeartBroken
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -31,12 +33,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,9 +54,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.mymoviecatalogapp.data.model.MovieDetails
 import com.example.mymoviecatalogapp.data.model.MovieItem
+import com.example.mymoviecatalogapp.data.model.quiz.QuizScore
 import com.example.mymoviecatalogapp.ui.common.appbar.AppBarIcon
+import kotlinx.datetime.number
 
 
 @Composable
@@ -91,7 +94,7 @@ private fun ProfileScreen(
     onMovieClick: (String) -> Unit,
 
 ){
-    var showFavorites by rememberSaveable { mutableStateOf(true) }
+    var activeTab by rememberSaveable { mutableStateOf("favorites") }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -160,23 +163,33 @@ private fun ProfileScreen(
                             }
                         }
 
+                        Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            if (showFavorites) {
-                                Button(onClick = { showFavorites = true }) { Text("Favorites") }
-                                OutlinedButton(onClick = { showFavorites = false }) { Text("Watch later") }
+                            if (activeTab == "favorites") {
+                                Button(onClick = { activeTab = "favorites" }, modifier = Modifier.weight(1f)) { Text("Favs", fontSize = 12.sp) }
                             } else {
-                                OutlinedButton(onClick = { showFavorites = true }) { Text("Favorites") }
-                                Button(onClick = { showFavorites = false }) { Text("Watch later") }
+                                OutlinedButton(onClick = { activeTab = "favorites" }, modifier = Modifier.weight(1f)) { Text("Favs", fontSize = 12.sp) }
+                            }
+                            if (activeTab == "watchLater") {
+                                Button(onClick = { activeTab = "watchLater" }, modifier = Modifier.weight(1f)) { Text("Watchlist", fontSize = 12.sp) }
+                            } else {
+                                OutlinedButton(onClick = { activeTab = "watchLater" }, modifier = Modifier.weight(1f)) { Text("Watchlist", fontSize = 12.sp) }
+                            }
+                            if (activeTab == "quiz") {
+                                Button(onClick = { activeTab = "quiz" }, modifier = Modifier.weight(1f)) { Text("Quiz", fontSize = 12.sp) }
+                            } else {
+                                OutlinedButton(onClick = { activeTab = "quiz" }, modifier = Modifier.weight(1f)) { Text("Quiz", fontSize = 12.sp) }
                             }
                         }
 
                         Spacer(modifier = Modifier.height(18.dp))
+                        when(activeTab){
 
-                        if (showFavorites) {
-                            MovieListSection(
+                            "favorites" -> {
+                                MovieListSection(
                                 title = "Favorites",
                                 count = state.favoriteCount,
                                 movies = state.favMovies,
@@ -185,19 +198,33 @@ private fun ProfileScreen(
                                     onIntent(ProfileContract.Intent.RemoveFavorite(movieId))
                                 },
                                 modifier = Modifier.weight(1f)
-                            )
-                        } else {
-                            MovieListSection(
-                                title = "Watch later",
-                                count = state.watchlistCount,
-                                movies = state.watchLaterMovies,
-                                onMovieClick = onMovieClick,
-                                onRemoveClick = { movieId ->
-                                    onIntent(ProfileContract.Intent.RemoveWatchlist(movieId))
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
+                                )
+                           }
+                           "watchLater" -> {
+                                MovieListSection(
+                                    title = "Watch later",
+                                    count = state.watchlistCount,
+                                    movies = state.watchLaterMovies,
+                                    onMovieClick = onMovieClick,
+                                    onRemoveClick = { movieId ->
+                                        onIntent(ProfileContract.Intent.RemoveWatchlist(movieId))
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                           }
+                           "quiz" ->{
+                               QuizHistorySection(
+                                   history = state.quizHistory,
+                                   highScore = state.highScore,
+                                   quizPlayed = state.quizPlayed,
+                                   modifier = Modifier.weight(1f),
+                               )
+                           }
+
                         }
+
+
+
 
 
 
@@ -256,13 +283,141 @@ private fun MovieListSection(
                 Text(text = "No movies here.", color = Color.Gray)
             }
         } else {
+
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(items = movies, key = { it.imdbId }) { movieItem ->
-                    MovieListItem(
-                        movieItem = movieItem,
-                        onClick = { onMovieClick(movieItem.imdbId) },
-                        onRemoveClick = { onRemoveClick(movieItem.imdbId) }
+                itemsIndexed(items = movies, key = { _, movie -> movie.imdbId }) { index,movieItem ->
+                   val backgroundColor = if (index % 2 == 0){
+                        Color.Transparent
+                    }else{
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    }
+
+                        MovieListItem(
+                            movieItem = movieItem,
+                            backgroundColor = backgroundColor,
+                            onClick = { onMovieClick(movieItem.imdbId) },
+                            onRemoveClick = { onRemoveClick(movieItem.imdbId) }
+                        )
+
+
+
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizHistorySection(
+    history: List<QuizScore>,
+    modifier: Modifier = Modifier,
+    quizPlayed: Int,
+    highScore: Double,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        shape = RoundedCornerShape(12.dp)
                     )
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = highScore.toString(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = "High Score", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = quizPlayed.toString(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = "Played", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                }
+            }
+        }
+
+        Text(text = "Quiz history", style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (history.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(text = "0 quiz games played.", color = Color.Gray)
+            }
+        } else {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                itemsIndexed(items = history, key = { _, score -> score.id }) { index,scoreItem ->
+                    val backgroundColor = if (index % 2 == 0){
+                        Color.Transparent
+                    }else{
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    }
+                    ListItem(
+                        colors = ListItemDefaults.colors(
+                            containerColor = backgroundColor,
+                        ),
+                        headlineContent = {
+                            Text(
+                                text = "Score: ${scoreItem.score}",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        ,
+                        supportingContent = {
+                            val instant = kotlin.time.Instant.fromEpochMilliseconds(scoreItem.timestamp)
+
+                            val localDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+
+                            val dd = localDateTime.day.toString().padStart(2, '0')
+                            val mm = localDateTime.month.number.toString().padStart(2, '0')
+                            val yy = localDateTime.year
+                            val h = localDateTime.hour.toString().padStart(2, '0')
+                            val min = localDateTime.minute.toString().padStart(2, '0')
+
+                            Text(text = "$dd.$mm.$yy. at $h:$min", color = Color.Gray)
+                        },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = Color(0xFFFFC107)
+                            )
+                        }
+                    )
+
+
                 }
             }
         }
@@ -274,10 +429,14 @@ private fun MovieListSection(
 private fun MovieListItem(
     movieItem: MovieItem,
     onClick: () -> Unit,
-    onRemoveClick: () -> Unit
+    onRemoveClick: () -> Unit,
+    backgroundColor: Color
 ) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(
+            containerColor = backgroundColor,
+        ),
         headlineContent = {
             Text(
                 text = movieItem.title,
