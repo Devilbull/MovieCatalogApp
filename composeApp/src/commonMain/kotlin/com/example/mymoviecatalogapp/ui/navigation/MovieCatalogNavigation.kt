@@ -25,7 +25,10 @@ import com.example.mymoviecatalogapp.ui.screens.quiz.QuizViewModel
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpScreen
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import com.example.mymoviecatalogapp.ui.screens.start.StartingPageScreen
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.qualifier.named
+import org.koin.mp.KoinPlatformTools
 
 
 @Composable
@@ -34,6 +37,18 @@ fun MovieCatalogNavigation(
 ){
 
     val navController = rememberNavController()
+
+    val logoutSignal = KoinPlatformTools.defaultContext().get().get<MutableSharedFlow<Boolean>>(qualifier = named("logoutSignal"))
+
+    LaunchedEffect(Unit) {
+        logoutSignal.collect { shouldLogout ->
+            if (shouldLogout) {
+                navController.navigate("start") {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
+    }
 
     NavHost(
         navController = navController,

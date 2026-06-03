@@ -13,6 +13,7 @@ import com.example.mymoviecatalogapp.data.model.userDTO.SignUpRequest
 import com.example.mymoviecatalogapp.data.model.userDTO.UserDTO
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -54,6 +55,9 @@ class AuthRepositoryImpl(
                 val profile = userApi.getUserProfile()
                 saveLocalUser(profile.name, profile.username)
             } catch (e: Exception) {
+                if (e is io.ktor.client.plugins.ResponseException && e.response.status == HttpStatusCode.Unauthorized) {
+                    throw e
+                }
                 e.printStackTrace()
             }
 

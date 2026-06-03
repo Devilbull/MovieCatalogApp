@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import com.example.mymoviecatalogapp.data.api.AuthApi
 import com.example.mymoviecatalogapp.data.api.MovieApi
 import com.example.mymoviecatalogapp.data.api.UserApi
@@ -23,12 +24,16 @@ import com.example.mymoviecatalogapp.ui.screens.quiz.QuizViewModel
 import com.example.mymoviecatalogapp.ui.screens.signUp.SignUpViewModel
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModelOf
@@ -64,6 +69,10 @@ val appModule = module {
             dataStore = get(),
             userApi = get(),
         )
+    }
+
+    single(qualifier = named("logoutSignal")) {
+        MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
     }
 
     single(qualifier = named("publicHttp")) {
@@ -116,6 +125,21 @@ val appModule = module {
 
                 if (token != null) {
                     headers.append("Authorization", "Bearer $token")
+                }
+            }
+
+            HttpResponseValidator {
+                validateResponse { response ->
+                    if (response.status == HttpStatusCode.Unauthorized) {
+                        val dataStore = get<DataStore<Preferences>>()
+                        val movieDao = get<com.example.mymoviecatalogapp.data.db.MovieDao>()
+                        val logoutSignal = get<MutableSharedFlow<Boolean>>(qualifier = named("logoutSignal"))
+
+                        dataStore.edit { it.clear() }
+                        movieDao.clearFavAndWatchLater()
+
+                        logoutSignal.tryEmit(true)
+                    }
                 }
             }
         }
